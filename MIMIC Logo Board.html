@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIMIC — Logo Exploration</title>
+<style>
+  :root{
+    --abyss:#04070d;
+    --deep:#0a1320;
+    --surface:#0f1d30;
+    --ink:#e8eef7;
+    --muted:#7d8ca3;
+    --line:#1b2c44;
+    --cyan:#34e3d4;
+    --cyan-dim:#1c8e88;
+    --bio:#5ce0ff;
+    --gold:#e9c46a;
+    --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --mono:'SF Mono',ui-monospace,'JetBrains Mono',Menlo,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:
+      radial-gradient(1200px 700px at 70% -10%, #0c1a2e 0%, transparent 60%),
+      radial-gradient(900px 600px at 10% 110%, #08131f 0%, transparent 55%),
+      var(--abyss);
+    color:var(--ink);
+    font-family:var(--font);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:64px 32px 120px}
+
+  /* header */
+  .kicker{font:600 12px/1 var(--mono);letter-spacing:.32em;text-transform:uppercase;color:var(--cyan);margin-bottom:22px}
+  h1.title{font-size:clamp(40px,7vw,86px);font-weight:800;letter-spacing:.18em;margin-bottom:10px}
+  .tag{color:var(--muted);font-size:clamp(15px,2vw,19px);letter-spacing:.04em;max-width:640px}
+  .tag b{color:var(--ink);font-weight:600}
+  .rule{height:1px;background:linear-gradient(90deg,var(--cyan-dim),transparent);margin:40px 0 12px}
+  .sub{color:var(--muted);font:500 13px/1.6 var(--mono);letter-spacing:.04em;margin-bottom:48px}
+
+  /* grid of marks */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px}
+  @media(max-width:780px){.grid{grid-template-columns:1fr}}
+  .card{
+    position:relative;
+    background:linear-gradient(180deg,var(--deep),#070d16);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:34px 34px 26px;
+    overflow:hidden;
+    transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .4s,box-shadow .4s;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(420px 220px at 80% 0%,rgba(52,227,212,.07),transparent 70%);
+    opacity:0;transition:opacity .5s;
+  }
+  .card:hover{transform:translateY(-6px);border-color:#27496e;box-shadow:0 24px 60px -30px rgba(52,227,212,.5)}
+  .card:hover::before{opacity:1}
+  .card:hover .stage svg{filter:drop-shadow(0 0 18px rgba(52,227,212,.35))}
+
+  .tagno{font:600 11px/1 var(--mono);letter-spacing:.2em;color:var(--cyan);text-transform:uppercase}
+  .cname{font-size:20px;font-weight:700;margin:6px 0 2px;letter-spacing:.01em}
+  .cdesc{color:var(--muted);font-size:13.5px;min-height:38px}
+  .stage{
+    height:230px;display:flex;align-items:center;justify-content:center;
+    margin:14px 0 18px;border-radius:12px;
+    background:
+      radial-gradient(300px 160px at 50% 40%,rgba(12,28,46,.9),transparent 75%),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 26px);
+  }
+  .stage svg{transition:filter .5s}
+
+  /* small favicon proof row */
+  .proof{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding-top:16px}
+  .proof .lab{font:500 10px/1 var(--mono);letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-right:auto}
+  .chip{display:flex;align-items:center;justify-content:center;background:#060b13;border:1px solid var(--line);border-radius:7px}
+  .c16{width:24px;height:24px}.c24{width:34px;height:34px}.c40{width:52px;height:52px}
+
+  footer{margin-top:70px;color:var(--muted);font:500 13px/1.7 var(--mono);letter-spacing:.03em}
+  footer b{color:var(--cyan)}
+  .pick{display:inline-block;margin-top:6px;color:var(--ink);border:1px solid var(--cyan-dim);border-radius:999px;padding:9px 18px;font-size:13px;letter-spacing:.04em}
+
+  /* ambient floating particles */
+  .spark{position:fixed;width:3px;height:3px;border-radius:50%;background:var(--bio);opacity:.0;pointer-events:none;
+    box-shadow:0 0 8px 1px var(--bio);animation:rise linear infinite}
+  @keyframes rise{0%{transform:translateY(20px);opacity:0}10%{opacity:.5}90%{opacity:.4}100%{transform:translateY(-110vh);opacity:0}}
+  @media(prefers-reduced-motion:reduce){.spark{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">National Cybersecurity Competition · Jordan · Identity Exploration</div>
+  <h1 class="title">M I M I C</h1>
+  <p class="tag"><b>Awaken the deep mind. Defend the surface world.</b><br>Six abstract directions — each hides the deep-sea intelligence, none uses a literal mascot. All scale to a 16px favicon.</p>
+  <div class="rule"></div>
+  <div class="sub">// Round 01 — concept marks · monochrome-first · built on grid</div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <div>Tell me the <b>one or two</b> you're drawn to. I'll refine that direction into a full lockup, clear-space + grid construction, color system, and animated version.</div>
+    <span class="pick">Reply with a concept number (01–06)</span>
+  </footer>
+</div>
+
+<script>
+/* ----- shared SVG defs ----- */
+const defs = `
+<defs>
+  <linearGradient id="cy" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#5ce0ff"/><stop offset="1" stop-color="#34e3d4"/>
+  </linearGradient>
+  <linearGradient id="cyV" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7defff"/><stop offset="1" stop-color="#1c8e88"/>
+  </linearGradient>
+  <radialGradient id="eye" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#eafffb"/><stop offset="35%" stop-color="#34e3d4"/><stop offset="100%" stop-color="#0a3b3a"/>
+  </radialGradient>
+</defs>`;
+
+/* ----- six concepts ----- */
+const concepts = [
+{
+  no:"01", name:"The Tentacle M",
+  desc:"A monogram M whose strokes uncurl into tentacles. Read it as a letter; feel the creature.",
+  svg:`${defs}
+  <g fill="none" stroke="url(#cyV)" stroke-width="7" stroke-linecap="round">
+    <path d="M30 132 V58 q0-14 13-9 q14 5 27 28 q13-23 27-28 q13-5 13 9 V132"/>
+    <path d="M30 132 q-4 18 -16 22" stroke-width="6"/>
+    <path d="M57 132 q2 20 -8 30" stroke-width="6"/>
+    <path d="M83 132 q-2 20 8 30" stroke-width="6"/>
+    <path d="M110 132 q4 18 16 22" stroke-width="6"/>
+  </g>
+  <g fill="#5ce0ff">
+    <circle cx="9" cy="156" r="3"/><circle cx="46" cy="166" r="3"/>
+    <circle cx="94" cy="166" r="3"/><circle cx="131" cy="156" r="3"/>
+  </g>`
+},
+{
+  no:"02", name:"Surface / Deep",
+  desc:"A single waterline splits light surface from dark deep, where one eye opens. The whole brand in one line.",
+  svg:`${defs}
+  <rect x="20" y="30" width="120" height="100" rx="14" fill="none" stroke="#1b2c44" stroke-width="2"/>
+  <line x1="20" y1="80" x2="140" y2="80" stroke="url(#cy)" stroke-width="3"/>
+  <g opacity=".5" stroke="#2a4straight">
+    <line x1="38" y1="50" x2="122" y2="50" stroke="#26405e" stroke-width="2"/>
+    <line x1="48" y1="62" x2="112" y2="62" stroke="#1f3552" stroke-width="2"/>
+  </g>
+  <circle cx="80" cy="104" r="15" fill="url(#eye)"/>
+  <circle cx="80" cy="104" r="5.5" fill="#04140f"/>
+  <circle cx="84" cy="100" r="2" fill="#eafffb"/>`
+},
+{
+  no:"03", name:"Sonar Mind",
+  desc:"Concentric pings — a radar sweep and an octopus iris at once. Listening to the deep.",
+  svg:`${defs}
+  <g fill="none" stroke="url(#cy)">
+    <circle cx="80" cy="80" r="58" stroke-width="2" opacity=".25"/>
+    <circle cx="80" cy="80" r="44" stroke-width="2" opacity=".45"/>
+    <circle cx="80" cy="80" r="30" stroke-width="2.5" opacity=".7"/>
+  </g>
+  <circle cx="80" cy="80" r="14" fill="url(#eye)"/>
+  <path d="M80 80 L128 44" stroke="url(#cy)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M80 80 A48 48 0 0 1 128 44 L80 80 Z" fill="#34e3d4" opacity=".10"/>`
+},
+{
+  no:"04", name:"Mimic Glitch",
+  desc:"The M dissolves into pixels — deception, adaptation, shape-shifting. The act of mimicry, visualized.",
+  svg:`${defs}
+  <g fill="url(#cyV)">
+    <rect x="34" y="44" width="9" height="9"/><rect x="34" y="56" width="9" height="9"/>
+    <rect x="34" y="68" width="9" height="9"/><rect x="34" y="80" width="9" height="9"/>
+    <rect x="34" y="92" width="9" height="9"/><rect x="34" y="104" width="9" height="9"/>
+    <rect x="46" y="44" width="9" height="9"/><rect x="46" y="56" width="9" height="9"/>
+    <rect x="58" y="68" width="9" height="9"/><rect x="70" y="80" width="9" height="9"/>
+    <rect x="82" y="68" width="9" height="9"/><rect x="94" y="56" width="9" height="9"/>
+    <rect x="94" y="44" width="9" height="9"/>
+    <rect x="106" y="44" width="9" height="9"/><rect x="106" y="56" width="9" height="9"/>
+    <rect x="106" y="68" width="9" height="9"/><rect x="106" y="80" width="9" height="9"/>
+    <rect x="106" y="92" width="9" height="9"/><rect x="106" y="104" width="9" height="9"/>
+  </g>
+  <g fill="#5ce0ff" opacity=".55">
+    <rect x="22" y="104" width="9" height="9"/><rect x="118" y="104" width="9" height="9"/>
+    <rect x="58" y="92" width="7" height="7" opacity=".4"/><rect x="84" y="92" width="7" height="7" opacity=".4"/>
+  </g>`
+},
+{
+  no:"05", name:"Depth Gate",
+  desc:"A hexagon (the security shield, reimagined) holding a descending stair into the deep. Calm, premium, technical.",
+  svg:`${defs}
+  <path d="M80 22 L130 51 V109 L80 138 L30 109 V51 Z" fill="none" stroke="#1b2c44" stroke-width="2"/>
+  <path d="M80 30 L123 55 V105 L80 130 L37 105 V55 Z" fill="none" stroke="url(#cy)" stroke-width="2.5"/>
+  <g stroke="url(#cyV)" stroke-width="5" stroke-linecap="round">
+    <line x1="58" y1="68" x2="102" y2="68"/>
+    <line x1="64" y1="84" x2="96" y2="84" opacity=".7"/>
+    <line x1="70" y1="100" x2="90" y2="100" opacity=".45"/>
+  </g>`
+},
+{
+  no:"06", name:"The Knowing Eye",
+  desc:"A horizontal cephalopod eye inside a bracket of code. 'What the deep knows.' Minimal, unforgettable.",
+  svg:`${defs}
+  <path d="M30 80 Q80 40 130 80 Q80 120 30 80 Z" fill="none" stroke="url(#cy)" stroke-width="3"/>
+  <ellipse cx="80" cy="80" rx="17" ry="13" fill="url(#eye)"/>
+  <rect x="72" y="74" width="16" height="12" rx="2" fill="#04140f"/>
+  <circle cx="86" cy="76" r="2" fill="#eafffb"/>
+  <g stroke="#34e3d4" stroke-width="3" stroke-linecap="round" opacity=".8">
+    <path d="M20 64 L12 80 L20 96"/>
+    <path d="M140 64 L148 80 L140 96"/>
+  </g>`
+}
+];
+
+const grid = document.getElementById('grid');
+concepts.forEach(c=>{
+  const el=document.createElement('div');
+  el.className='card';
+  el.innerHTML=`
+    <div class="tagno">Concept ${c.no}</div>
+    <div class="cname">${c.name}</div>
+    <div class="cdesc">${c.desc}</div>
+    <div class="stage"><svg viewBox="0 0 160 180" width="190" height="200">${c.svg}</svg></div>
+    <div class="proof">
+      <span class="lab">Favicon proof</span>
+      <span class="chip c40"><svg viewBox="0 0 160 180" width="40" height="45">${c.svg}</svg></span>
+      <span class="chip c24"><svg viewBox="0 0 160 180" width="22" height="25">${c.svg}</svg></span>
+      <span class="chip c16"><svg viewBox="0 0 160 180" width="15" height="17">${c.svg}</svg></span>
+    </div>`;
+  grid.appendChild(el);
+});
+
+/* ambient bioluminescent sparks */
+const sparkN=18;
+for(let i=0;i<sparkN;i++){
+  const s=document.createElement('div');
+  s.className='spark';
+  s.style.left=Math.random()*100+'vw';
+  s.style.animationDuration=(9+Math.random()*12)+'s';
+  s.style.animationDelay=(-Math.random()*15)+'s';
+  s.style.opacity=String(.3+Math.random()*.4);
+  document.body.appendChild(s);
+}
+</script>
+</body>
+</html>

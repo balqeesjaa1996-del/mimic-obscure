@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIMIC — Announcement Kit</title>
+<style>
+  :root{
+    --abyss:#04070d;--deep:#0a1320;--well:#06101e;--panel:#091222;
+    --ink:#e8eef7;--muted:#7d8ca3;--faint:#4a5a72;--line:#16273d;--line2:#1f344f;
+    --cyan:#34e3d4;--cyan-dim:#1c8e88;--bio:#5ce0ff;
+    --sand:#c8954e;--sand-lt:#e9c46a;--sand-dim:#7a5a2e;--rose:#d98e6a;
+    --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --mono:'SF Mono',ui-monospace,'JetBrains Mono',Menlo,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:radial-gradient(1000px 600px at 80% -10%,#0c1a2e,transparent 60%),var(--abyss);
+    color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;padding:48px 24px 100px}
+  .page{max-width:1240px;margin:0 auto}
+  .phead{text-align:center;margin-bottom:48px}
+  .phead .k{font:600 12px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--sand-lt);margin-bottom:14px}
+  .phead h1{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:.01em}
+  .phead p{color:var(--muted);margin-top:12px;font-size:15px}
+
+  .row{display:flex;gap:40px;flex-wrap:wrap;justify-content:center;align-items:flex-start;margin-bottom:60px}
+  .deliverable{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .dlabel{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .dlbtn{background:var(--sand-lt);color:#2a1c06;border:0;font:600 13px/1 var(--font);padding:11px 20px;border-radius:9px;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:8px}
+  .dlbtn:hover{box-shadow:0 10px 30px -12px rgba(233,196,106,.6);transform:translateY(-2px)}
+  .dlbtn.alt{background:transparent;border:1px solid var(--line2);color:var(--ink)}
+  .dlbtn.alt:hover{border-color:var(--cyan-dim);color:var(--cyan)}
+
+  /* shared art tokens */
+  .art{position:relative;overflow:hidden;background:var(--abyss);border:1px solid var(--line);
+    box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+  .grain{position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background:repeating-linear-gradient(0deg,rgba(233,196,106,.025) 0 1px,transparent 1px 34px),
+              repeating-linear-gradient(90deg,rgba(52,227,212,.02) 0 1px,transparent 1px 34px)}
+  .glowtop{position:absolute;left:0;right:0;top:0;height:55%;pointer-events:none;
+    background:radial-gradient(closest-side at 70% 0%,rgba(200,149,78,.14),transparent 75%)}
+  .glowbot{position:absolute;left:0;right:0;bottom:0;height:55%;pointer-events:none;
+    background:radial-gradient(closest-side at 20% 100%,rgba(52,227,212,.10),transparent 75%)}
+
+  .markwrap{display:flex;align-items:center;gap:14px;justify-content:center}
+  .markwrap .wm{font-weight:800;letter-spacing:.26em}
+  .divline{width:1px;background:linear-gradient(180deg,transparent,var(--sand-dim),transparent)}
+
+  .orgline{display:inline-flex;align-items:center;gap:12px;border:1px solid var(--line2);border-radius:999px;
+    padding:8px 16px;font:600 12px/1 var(--font);color:var(--ink);background:rgba(15,29,48,.4)}
+  .orgline .co{font:600 9px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .orgline .dot{width:4px;height:4px;border-radius:50%;background:var(--faint)}
+
+  .journeyrail{display:flex;align-items:center;justify-content:center;gap:0}
+  .jn{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .jn .ic{display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--line2);background:rgba(15,29,48,.5)}
+  .jn .t{font:600 8px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center}
+  .js{height:1px;background:linear-gradient(90deg,var(--sand-dim),var(--cyan-dim))}
+
+  .dual{display:inline-flex;align-items:center;gap:12px}
+  .dual .seg{font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+  .dual .msg{color:var(--sand-lt)}.dual .tech{color:var(--cyan)}.dual .amp{color:var(--faint)}
+
+  .gradtitle{background:linear-gradient(100deg,var(--sand-lt),var(--rose) 42%,var(--bio) 76%,var(--cyan));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+  .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--sand-dim);background:rgba(233,196,106,.08);
+    color:var(--sand-lt);border-radius:999px;font-weight:600}
+
+  /* ===== INVITATION CARD (700x980) ===== */
+  #invite{width:700px;height:980px;border-radius:8px;display:flex;flex-direction:column;
+    border:1px solid var(--sand-dim)}
+  #invite .inner{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;
+    text-align:center;padding:54px 56px 46px}
+  #invite .filigree{position:absolute;z-index:1;left:24px;right:24px;top:24px;bottom:24px;
+    border:1px solid rgba(233,196,106,.25);border-radius:6px;pointer-events:none}
+  #invite .filigree::before,#invite .filigree::after{content:"◆";position:absolute;color:var(--sand-lt);font-size:13px}
+  #invite .filigree::before{top:-7px;left:50%;transform:translateX(-50%);background:var(--abyss);padding:0 8px}
+  #invite .filigree::after{bottom:-7px;left:50%;transform:translateX(-50%);background:var(--abyss);padding:0 8px}
+  #invite .eyebrow{font:600 11px/1 var(--mono);letter-spacing:.28em;text-transform:uppercase;color:var(--sand-lt);margin:6px 0 22px}
+  #invite h2.title{font-size:33px;font-weight:800;line-height:1.12;letter-spacing:.01em;margin-bottom:14px}
+  #invite .subj{font-size:13.5px;font-style:italic;color:var(--muted);max-width:430px;line-height:1.6;margin-bottom:26px}
+  #invite .invited{font:600 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+  #invite .invited-main{font-size:15px;color:var(--ink);max-width:420px;line-height:1.7;margin-bottom:30px}
+  #invite .detail{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+  #invite .detail .big{font-size:22px;font-weight:800;color:var(--sand-lt);letter-spacing:.02em}
+  #invite .detail .sm{font-size:13px;color:var(--muted)}
+  #invite .meta{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:4px}
+  #invite .rule{width:60px;height:2px;background:linear-gradient(90deg,var(--sand-dim),var(--sand-lt),var(--sand-dim));margin:22px auto}
+  #invite .foot{margin-top:auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  #invite .qr{width:84px;height:84px;background:#fff;border-radius:8px;padding:7px}
+  #invite .qr canvas{width:100%;height:100%;display:block}
+  #invite .rsvp{text-align:left;font:600 10px/1.5 var(--mono);letter-spacing:.04em;color:var(--muted)}
+  #invite .rsvp b{color:var(--sand-lt);display:block;font-size:11px;letter-spacing:.1em;margin-bottom:4px}
+  #invite .closing{font-size:11px;color:var(--faint);font:italic 400 12px/1.5 var(--font);max-width:160px;text-align:right}
+
+  /* ===== SQUARE POST (720x720) ===== */
+  #post{width:720px;height:720px;border-radius:8px;display:flex;flex-direction:column;justify-content:space-between;padding:52px 50px}
+  #post .top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+  #post .badge{font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sand-lt);
+    border:1px solid var(--sand-dim);background:rgba(233,196,106,.08);padding:8px 13px;border-radius:999px}
+  #post .mid{position:relative;z-index:2;text-align:center}
+  #post .announce{font:600 12px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;color:var(--cyan);margin-bottom:20px}
+  #post h2{font-size:46px;font-weight:800;line-height:1.04;letter-spacing:.01em;margin-bottom:18px}
+  #post .subj{font-size:15px;font-style:italic;color:var(--muted);max-width:480px;margin:0 auto 22px;line-height:1.55}
+  #post .bottom{position:relative;z-index:2}
+  #post .datebar{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+  #post .datebar .d{font-size:15px;font-weight:700;color:var(--sand-lt)}
+  #post .datebar .v{font-size:13px;color:var(--muted)}
+  #post .footrow{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:20px}
+  #post .tags{font:600 11px/1 var(--mono);letter-spacing:.08em;color:var(--faint)}
+
+  /* ===== STORY (405x720 display = 1080x1920 @2.67) ===== */
+  #story{width:405px;height:720px;border-radius:8px;display:flex;flex-direction:column;justify-content:space-between;padding:40px 32px}
+  #story .top{position:relative;z-index:2;text-align:center}
+  #story .mid{position:relative;z-index:2;text-align:center}
+  #story .announce{font:600 10px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);margin-bottom:14px}
+  #story h2{font-size:33px;font-weight:800;line-height:1.06;margin-bottom:14px}
+  #story .subj{font-size:12px;font-style:italic;color:var(--muted);line-height:1.5;margin-bottom:18px;padding:0 6px}
+  #story .bottom{position:relative;z-index:2;text-align:center}
+  #story .cta{display:inline-block;background:var(--sand-lt);color:#2a1c06;font:700 13px/1 var(--font);padding:13px 24px;border-radius:10px;margin-bottom:18px}
+  #story .swipe{font:600 9px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+
+  /* caption panel */
+  .caption{max-width:760px;margin:0 auto;background:linear-gradient(180deg,var(--deep),var(--well));
+    border:1px solid var(--line);border-radius:14px;padding:30px}
+  .caption h3{font-size:15px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:9px}
+  .caption pre{white-space:pre-wrap;font:400 14px/1.7 var(--font);color:var(--muted);background:var(--abyss);
+    border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:14px}
+  .caption pre b{color:var(--ink);font-weight:600}
+  .caption .tags2{color:var(--cyan);font-weight:500}
+  .copybtn{background:transparent;border:1px solid var(--line2);color:var(--ink);font:600 12px/1 var(--font);padding:10px 16px;border-radius:8px;cursor:pointer;transition:.2s}
+  .copybtn:hover{border-color:var(--cyan-dim);color:var(--cyan)}
+
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);z-index:100;
+    background:var(--deep);border:1px solid var(--sand-dim);border-radius:12px;padding:13px 20px;color:var(--ink);
+    font:600 13px/1 var(--font);box-shadow:0 20px 50px -20px rgba(0,0,0,.7);transition:.4s;opacity:0}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  @media(max-width:480px){#invite,#post{transform:scale(.82);transform-origin:top center}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="phead">
+    <div class="k">◆ Announcement Kit · Jordan Cyber Club &amp; Obscure</div>
+    <h1>MIMIC — Launch Assets</h1>
+    <p>Invitation card · social post · story — in the MIMIC heritage-tech identity. Download each as PNG.</p>
+  </div>
+
+  <!-- INVITATION + SQUARE POST -->
+  <div class="row">
+    <!-- INVITATION CARD -->
+    <div class="deliverable">
+      <div class="dlabel dlabel">Invitation Card · 5:7</div>
+      <div class="art" id="invite">
+        <div class="grain"></div><div class="glowtop"></div><div class="glowbot"></div>
+        <div class="filigree"></div>
+        <div class="inner">
+          <div class="markwrap">
+            <svg viewBox="0 0 160 180" width="40" height="45" id="m1"></svg>
+            <div class="divline" style="height:46px"></div>
+            <div class="wm" style="font-size:30px">MIMIC</div>
+          </div>
+          <div class="eyebrow">You are cordially invited</div>
+          <h2 class="title">Jordan Platform for AI<br>&amp; Cybersecurity Innovation</h2>
+          <div class="subj">"From the Baptism of Christ to Petra:<br>The Journey of AI in the Land of the Message."</div>
+
+          <div class="journeyrail" style="margin-bottom:28px">
+            <div class="jn"><span class="ic" style="width:30px;height:30px;font-size:13px">🕊️</span><span class="t">Baptism</span></div>
+            <span class="js" style="width:34px"></span>
+            <div class="jn"><span class="ic" style="width:30px;height:30px;font-size:13px">📜</span><span class="t">Narrative</span></div>
+            <span class="js" style="width:34px"></span>
+            <div class="jn"><span class="ic" style="width:30px;height:30px;font-size:13px">🧠</span><span class="t">AI</span></div>
+            <span class="js" style="width:34px"></span>
+            <div class="jn"><span class="ic" style="width:30px;height:30px;font-size:13px">🏛️</span><span class="t">Petra</span></div>
+          </div>
+
+          <div class="invited-main">Join us for the national launch — where Jordan's civilizational story becomes the world's most ambitious canvas for responsible AI.</div>
+
+          <div class="detail"><span class="big">Monday · 17 August 2026</span><span class="sm">Opening Ceremony · 10:00 AM</span></div>
+          <div class="meta"><b style="color:var(--ink)">The Royal Cultural Center</b><br>Queen Alia St. · Sports City, Amman, Jordan</div>
+          <div class="rule"></div>
+          <div class="dual" style="font-size:11px"><span class="seg msg">Land of Message</span><span class="amp">&amp;</span><span class="seg tech">Land of Technology</span></div>
+
+          <div class="foot">
+            <div class="qr"><canvas id="qrInvite" width="160" height="160"></canvas></div>
+            <div class="rsvp"><b>RSVP</b>Scan to register<br>mimic.jo/register<br>by 10 August 2026</div>
+            <div class="closing">"What the deep knows, no cipher can hide."</div>
+          </div>
+        </div>
+      </div>
+      <button class="dlbtn" onclick="download('invite','MIMIC-Invitation.png')">⬇ Download PNG</button>
+    </div>
+
+    <!-- SQUARE POST -->
+    <div class="deliverable">
+      <div class="dlabel dlabel">Social Post · 1:1 (1080×1080)</div>
+      <div class="art" id="post">
+        <div class="grain"></div><div class="glowtop"></div><div class="glowbot"></div>
+        <div class="top">
+          <div class="markwrap" style="gap:11px">
+            <svg viewBox="0 0 160 180" width="30" height="34" id="m2"></svg>
+            <div class="wm" style="font-size:20px">MIMIC</div>
+          </div>
+          <div class="badge">◆ National Initiative</div>
+        </div>
+        <div class="mid">
+          <div class="announce">Now Announcing · 2026 Edition</div>
+          <h2><span class="gradtitle">Jordan Platform<br>for AI &amp; Cybersecurity<br>Innovation</span></h2>
+          <div class="subj">"From the Baptism of Christ to Petra:<br>The Journey of AI in the Land of the Message."</div>
+          <div class="dual" style="font-size:12px"><span class="seg msg">Land of Message</span><span class="amp">&amp;</span><span class="seg tech">Land of Technology</span></div>
+        </div>
+        <div class="bottom">
+          <div class="datebar">
+            <span class="d">📅 17 Aug 2026</span><span class="v">·</span>
+            <span class="v">The Royal Cultural Center, Amman</span>
+          </div>
+          <div class="footrow">
+            <div class="orgline" style="padding:6px 13px"><span class="co">By</span><span>Jordan Cyber Club</span><span class="dot"></span><span>Obscure</span></div>
+            <div class="tags">#MIMIC2026</div>
+          </div>
+        </div>
+      </div>
+      <button class="dlbtn" onclick="download('post','MIMIC-Social-Post.png')">⬇ Download PNG</button>
+    </div>
+
+    <!-- STORY -->
+    <div class="deliverable">
+      <div class="dlabel dlabel">Story · 9:16 (1080×1920)</div>
+      <div class="art" id="story">
+        <div class="grain"></div><div class="glowtop"></div><div class="glowbot"></div>
+        <div class="top">
+          <div class="markwrap" style="gap:10px;justify-content:center">
+            <svg viewBox="0 0 160 180" width="26" height="29" id="m3"></svg>
+            <div class="wm" style="font-size:17px">MIMIC</div>
+          </div>
+        </div>
+        <div class="mid">
+          <div class="announce">Now Announcing</div>
+          <h2><span class="gradtitle">Jordan Platform<br>for AI &amp;<br>Cybersecurity<br>Innovation</span></h2>
+          <div class="subj">"From the Baptism of Christ to Petra: The Journey of AI in the Land of the Message."</div>
+          <div class="journeyrail" style="margin-top:6px">
+            <div class="jn"><span class="ic" style="width:26px;height:26px;font-size:11px">🕊️</span></div>
+            <span class="js" style="width:22px"></span>
+            <div class="jn"><span class="ic" style="width:26px;height:26px;font-size:11px">📜</span></div>
+            <span class="js" style="width:22px"></span>
+            <div class="jn"><span class="ic" style="width:26px;height:26px;font-size:11px">🧠</span></div>
+            <span class="js" style="width:22px"></span>
+            <div class="jn"><span class="ic" style="width:26px;height:26px;font-size:11px">🏛️</span></div>
+          </div>
+        </div>
+        <div class="bottom">
+          <div class="cta">Register → mimic.jo</div>
+          <div style="font-size:11px;color:var(--sand-lt);font-weight:700;margin-bottom:6px">📅 17 August 2026 · Amman</div>
+          <div class="swipe">Jordan Cyber Club × Obscure</div>
+        </div>
+      </div>
+      <button class="dlbtn" onclick="download('story','MIMIC-Story.png')">⬇ Download PNG</button>
+    </div>
+  </div>
+
+  <!-- CAPTION -->
+  <div class="caption">
+    <h3>📝 Social caption — ready to paste</h3>
+    <pre id="capText"><b>The deep mind awakens. 🇯🇴</b>
+
+Introducing <b>MIMIC — the Jordan Platform for AI &amp; Cybersecurity Innovation.</b>
+
+"From the Baptism of Christ to Petra: the Journey of AI in the Land of the Message."
+
+A national initiative where Jordan's heritage becomes the canvas for the world's most ambitious, responsible AI — decoding Nabataean inscriptions, building digital twins of Petra, and training the next generation of defenders.
+
+🗓 17 August 2026
+📍 The Royal Cultural Center, Amman
+🤝 Co-hosted by Jordan Cyber Club &amp; Obscure
+
+Registration open → mimic.jo
+
+<span class="tags2">#MIMIC2026 #AI #Cybersecurity #Jordan #Petra #HeritageAI #Innovation #LandOfMessage #JordanTech #DigitalTwin</span></pre>
+    <button class="copybtn" onclick="copyCaption()">⧉ Copy caption</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+function markSVG(){return `<defs><linearGradient id="nv${Math.random().toString(36).slice(2,6)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7defff"/><stop offset="1" stop-color="#1c8e88"/></linearGradient></defs>`;}
+function mark(stroke){return `<defs><linearGradient id="g${stroke}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7defff"/><stop offset="1" stop-color="#1c8e88"/></linearGradient></defs>
+  <g fill="none" stroke="url(#g${stroke})" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 128 V60 q0-15 14-9 q15 6 32 30 q17-24 32-30 q14-6 14 9 V128"/>
+    <path d="M34 128 q-3 20 -18 24"/><path d="M60 128 q3 22 -9 33"/>
+    <path d="M100 128 q-3 22 9 33"/><path d="M126 128 q3 20 18 24"/></g>
+  <g fill="#5ce0ff"><circle cx="13" cy="154" r="3.2"/><circle cx="50" cy="163" r="3.2"/><circle cx="110" cy="163" r="3.2"/><circle cx="147" cy="154" r="3.2"/></g>`;}
+['m1','m2','m3'].forEach((id,i)=>document.getElementById(id).innerHTML=mark(i));
+
+let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* QR for invitation */
+function drawQR(){
+  const cv=document.getElementById('qrInvite');const ctx=cv.getContext('2d');const size=cv.width;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);
+  try{
+    const qr=qrcode(0,'M');qr.addData('https://mimic.jo/register');qr.make();
+    const n=qr.getModuleCount();const m=4;const cell=(size-m*2)/n;ctx.fillStyle='#06101e';
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect(Math.round(m+c*cell),Math.round(m+r*cell),Math.ceil(cell),Math.ceil(cell));
+  }catch(e){
+    // deterministic fallback pattern
+    let h=2166136261;const s='mimic.jo/register';for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+    let a=h>>>0;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+    const n=21,cell=(size-8)/n;ctx.fillStyle='#06101e';
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(rnd()>.5)ctx.fillRect(4+c*cell,4+r*cell,Math.ceil(cell),Math.ceil(cell));
+  }
+}
+(function waitQR(){if(window.qrcode){drawQR();}else{let t=0;const iv=setInterval(()=>{t++;if(window.qrcode){drawQR();clearInterval(iv);}else if(t>30){drawQR();clearInterval(iv);}},150);}})();
+
+/* download via html2canvas (async) with fallback */
+function download(id,filename){
+  const el=document.getElementById(id);
+  if(window.html2canvas){
+    toast('Rendering '+filename+'…');
+    html2canvas(el,{scale:2,backgroundColor:'#04070d',useCORS:true,logging:false}).then(canvas=>{
+      const a=document.createElement('a');a.download=filename;a.href=canvas.toDataURL('image/png');a.click();
+      toast('Downloaded '+filename+' ✓');
+    }).catch(()=>toast('Render failed — try screenshot instead'));
+  } else {
+    toast('Export lib offline — use a screenshot, or reconnect to download');
+  }
+}
+function copyCaption(){
+  const txt=document.getElementById('capText').innerText;
+  if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>toast('Caption copied ✓')).catch(()=>toast('Select &amp; copy manually'));}
+  else toast('Select &amp; copy manually');
+}
+</script>
+</body>
+</html>

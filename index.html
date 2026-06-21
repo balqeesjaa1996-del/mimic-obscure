@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIMIC 2026 — National Cybersecurity Competition · Jordan</title>
+<meta name="theme-color" content="#04070d">
+<link rel="manifest" href="data:application/json,%7B%22name%22%3A%22MIMIC%202026%22%2C%22short_name%22%3A%22MIMIC%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2304070d%22%2C%22theme_color%22%3A%22%2304070d%22%7D">
+<style>
+  :root{
+    --abyss:#04070d;--deep:#0a1320;--surface:#0f1d30;--panel:#091222;--well:#06101e;
+    --ink:#e8eef7;--muted:#7d8ca3;--faint:#4a5a72;--line:#16273d;--line2:#1f344f;
+    --cyan:#34e3d4;--cyan-dim:#1c8e88;--bio:#5ce0ff;--gold:#e9c46a;
+    --sand:#c8954e;--sand-lt:#e9c46a;--sand-dim:#7a5a2e;--rose:#d98e6a;
+    --heritage-glass:rgba(40,28,14,.32);
+    --danger:#ff5d6c;--ok:#3ad29f;--warn:#f0a45c;
+    --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --mono:'SF Mono',ui-monospace,'JetBrains Mono',Menlo,monospace;
+    --r:14px;--glass:rgba(15,29,48,.45);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--abyss);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.55;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:rgba(52,227,212,.25)}
+  .container{max-width:1200px;margin:0 auto;padding:0 32px}
+  section{position:relative}
+  .sectag{font:600 12px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);margin-bottom:16px}
+  .sech{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:.01em;margin-bottom:18px}
+  .secp{color:var(--muted);max-width:620px;font-size:16px}
+
+  /* WebGL canvas */
+  #neural{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .veil{position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(900px 600px at 50% 0%,transparent 0%,rgba(4,7,13,.55) 70%,var(--abyss) 100%)}
+  .content{position:relative;z-index:2}
+
+  /* nav */
+  .topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:24px;padding:14px 32px;
+    background:rgba(6,12,22,.72);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .wm{font-weight:800;letter-spacing:.2em;font-size:19px}
+  .navlinks{display:flex;gap:4px;margin-left:10px}
+  .navlinks a{color:var(--muted);font:600 12.5px/1 var(--font);letter-spacing:.02em;padding:9px 13px;border-radius:9px;transition:.2s;cursor:pointer}
+  .navlinks a:hover{color:var(--cyan);background:rgba(52,227,212,.08)}
+  @media(max-width:920px){.navlinks{display:none}}
+  .topcta{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .pill{font:600 11px/1 var(--mono);letter-spacing:.08em;color:var(--cyan);border:1px solid var(--cyan-dim);padding:7px 12px;border-radius:999px}
+
+  .btn{font:600 14px/1 var(--font);letter-spacing:.03em;padding:14px 24px;border-radius:11px;cursor:pointer;border:1px solid transparent;transition:.25s;display:inline-flex;align-items:center;gap:9px}
+  .btn-primary{background:var(--cyan);color:#03110f}
+  .btn-primary:hover{box-shadow:0 12px 40px -12px rgba(52,227,212,.7);transform:translateY(-2px)}
+  .btn-ghost{background:transparent;border-color:var(--line2);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--cyan-dim);color:var(--cyan)}
+  .btn-sm{padding:10px 16px;font-size:12.5px}
+
+  /* hero */
+  .hero{padding:120px 0 90px;text-align:center}
+  .orgs{display:inline-flex;align-items:center;gap:16px;margin-bottom:30px;padding:10px 18px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(8px)}
+  .orgs .o{display:flex;align-items:center;gap:9px;font:600 13px/1 var(--font);color:var(--ink)}
+  .orgs .dotsep{width:4px;height:4px;border-radius:50%;background:var(--faint)}
+  .orgs .co{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  .eyebrow{font:600 12px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin-bottom:22px}
+  .htitle{font-size:clamp(44px,8vw,92px);font-weight:800;letter-spacing:.03em;line-height:.99;margin-bottom:24px}
+  .htitle .l2{color:var(--muted)}
+  .hsub{font-size:clamp(16px,2.2vw,20px);color:var(--muted);max-width:600px;margin:0 auto 26px}
+  .hsub b{color:var(--ink);font-weight:600}
+  .datechip{display:inline-flex;align-items:center;gap:10px;margin-bottom:34px;padding:11px 20px;border-radius:12px;
+    background:linear-gradient(180deg,rgba(233,196,106,.1),rgba(233,196,106,.03));border:1px solid rgba(233,196,106,.3);
+    font:600 14px/1 var(--font);color:var(--gold);letter-spacing:.02em}
+  .cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+
+  /* hero spotlight that follows cursor */
+  .spotlight{position:absolute;top:0;left:0;width:520px;height:520px;border-radius:50%;pointer-events:none;z-index:0;
+    background:radial-gradient(circle,rgba(52,227,212,.10),transparent 60%);transform:translate(-50%,-50%);transition:opacity .4s;opacity:0}
+  .hero:hover .spotlight{opacity:1}
+
+  /* decrypt headline */
+  .htitle .scr{color:var(--cyan);opacity:.85}
+
+  /* countdown */
+  .countdown-hero{display:flex;gap:14px;justify-content:center;margin-bottom:34px;flex-wrap:wrap}
+  .cdunit{min-width:78px;padding:14px 10px;border-radius:12px;background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--line)}
+  .cdunit .v{font:800 30px/1 var(--mono);color:var(--ink);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  .cdunit .l{font:600 9px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-top:8px}
+  .cdunit.live .v{color:var(--cyan)}
+
+  /* status line */
+  .statusline{display:inline-flex;align-items:center;gap:9px;margin-bottom:26px;padding:8px 15px;border-radius:999px;
+    background:rgba(58,210,159,.06);border:1px solid rgba(58,210,159,.22);font:600 11px/1 var(--mono);letter-spacing:.08em;color:var(--ok)}
+  .livedot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pulse 2s infinite}
+
+  /* button shine sweep */
+  .btn{position:relative;overflow:hidden}
+  .btn::after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg);transition:left .6s ease}
+  .btn:hover::after{left:140%}
+  .btn-ghost::after{background:linear-gradient(100deg,transparent,rgba(52,227,212,.18),transparent)}
+
+  /* scroll cue */
+  .scrollcue{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:46px;color:var(--faint);font:600 10px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase}
+  .scrollcue .mouse{width:24px;height:38px;border:2px solid var(--line2);border-radius:14px;position:relative}
+  .scrollcue .mouse::before{content:"";position:absolute;left:50%;top:7px;width:4px;height:7px;border-radius:3px;background:var(--cyan);transform:translateX(-50%);animation:scrolldn 1.8s ease-in-out infinite}
+  @keyframes scrolldn{0%{opacity:0;transform:translate(-50%,0)}40%{opacity:1}100%{opacity:0;transform:translate(-50%,12px)}}
+
+  /* keyword ticker */
+  .ticker{margin-top:70px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:14px 0;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .ticker .track{display:inline-flex;gap:40px;white-space:nowrap;animation:scrollx 28s linear infinite;will-change:transform}
+  .ticker .track span{font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:inline-flex;align-items:center;gap:40px}
+  .ticker .track span::after{content:"◆";color:var(--cyan-dim);font-size:9px}
+  @keyframes scrollx{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .ticker:hover .track{animation-play-state:paused}
+
+  /* QR ticket */
+  .qrnote{font:500 11px/1.6 var(--mono);color:var(--faint);margin-top:16px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:72px}
+  @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--glass);backdrop-filter:blur(8px);padding:24px}
+  .stat .n{font-size:32px;font-weight:800;color:var(--ink)}.stat .n span{color:var(--cyan)}
+  .stat .l{font:600 11px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:6px}
+
+  .sec{padding:90px 0}
+  .glass{background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:var(--r)}
+
+  /* agenda timeline */
+  .trackfilter{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 40px}
+  .trackfilter button{background:var(--panel);border:1px solid var(--line);color:var(--muted);font:600 12px/1 var(--mono);letter-spacing:.05em;padding:10px 16px;border-radius:9px;cursor:pointer;transition:.2s}
+  .trackfilter button:hover{border-color:var(--cyan-dim);color:var(--ink)}
+  .trackfilter button.active{background:rgba(52,227,212,.12);border-color:var(--cyan-dim);color:var(--cyan)}
+  .agenda{position:relative;padding-left:40px}
+  .agenda::before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--cyan),var(--cyan-dim),transparent)}
+  .ev{position:relative;margin-bottom:22px;opacity:0;transform:translateX(-18px)}
+  .ev .node{position:absolute;left:-37px;top:24px;width:14px;height:14px;border-radius:50%;background:var(--deep);border:2px solid var(--cyan);box-shadow:0 0 12px var(--cyan)}
+  .ev .body{padding:20px 24px}
+  .ev .time{font:700 13px/1 var(--mono);color:var(--gold);letter-spacing:.04em}
+  .ev .tk{font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:5px;margin-left:10px;border:1px solid var(--line2);color:var(--muted)}
+  .ev h3{font-size:18px;font-weight:700;margin:12px 0 6px}
+  .ev p{color:var(--muted);font-size:14px}
+
+  /* threat map */
+  .threatwrap{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#03070e}
+  #threatmap{display:block;width:100%;height:420px}
+  .tmstats{position:absolute;top:16px;left:16px;display:flex;gap:14px}
+  .tmstat{background:rgba(4,7,13,.7);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;padding:11px 15px}
+  .tmstat .l{font:600 9px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  .tmstat .v{font:800 20px/1.2 var(--mono)}
+  .tmstat.off .v{color:var(--danger)}.tmstat.def .v{color:var(--ok)}
+  .tmlegend{position:absolute;bottom:16px;right:16px;display:flex;gap:16px;font:600 11px/1 var(--mono);background:rgba(4,7,13,.7);backdrop-filter:blur(8px);padding:9px 14px;border-radius:9px;border:1px solid var(--line)}
+  .tmlegend span{display:flex;align-items:center;gap:7px;color:var(--muted)}
+  .tmlegend i{width:9px;height:9px;border-radius:50%;display:block}
+
+  /* hub cards */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  @media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+  .infocard{padding:28px}
+  .infocard h3{font-size:18px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+  .rulelist{list-style:none;display:flex;flex-direction:column;gap:13px}
+  .rulelist li{display:flex;gap:12px;font-size:14px;color:var(--muted)}
+  .rulelist li b{color:var(--ink);font-weight:600}
+  .rulelist .ic{color:var(--cyan);flex-shrink:0;font:700 13px/1.5 var(--mono)}
+  .tagrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .tg{font:600 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:6px;color:var(--muted);border:1px solid var(--line2)}
+  .tg.ai{color:var(--bio);border-color:rgba(92,224,255,.3)}
+  .tg.ok{color:var(--ok);border-color:rgba(58,210,159,.3)}
+
+  /* venue */
+  .mapwrap{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);min-height:340px;background:var(--well)}
+  .mapwrap iframe{display:block;width:100%;height:360px;border:0;filter:grayscale(.3) invert(.92) hue-rotate(160deg) contrast(.9)}
+  .addr{font-size:15px;color:var(--muted);line-height:1.8}
+  .addr b{color:var(--ink)}
+
+  /* registration */
+  .regtabs{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 26px}
+  .regtabs button{flex:1;min-width:200px;background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--line);color:var(--muted);text-align:left;padding:18px 20px;border-radius:12px;cursor:pointer;transition:.25s}
+  .regtabs button:hover{border-color:var(--line2)}
+  .regtabs button.active{border-color:var(--cyan);background:rgba(52,227,212,.07)}
+  .regtabs .n{font:700 11px/1 var(--mono);color:var(--cyan);letter-spacing:.08em}
+  .regtabs .t{font-size:15px;font-weight:700;color:var(--ink);margin:8px 0 4px}
+  .regtabs .d{font-size:12.5px;color:var(--muted)}
+  .regform{padding:30px}
+  .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:680px){.formgrid{grid-template-columns:1fr}}
+  .field{display:flex;flex-direction:column;gap:7px}
+  .field.full{grid-column:1/-1}
+  .field label{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+  .field input,.field select{background:rgba(4,7,13,.6);border:1px solid var(--line2);border-radius:10px;padding:13px 15px;color:var(--ink);font:500 14px/1 var(--font);outline:none;transition:.2s}
+  .field input:focus,.field select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(52,227,212,.12)}
+  .field input::placeholder{color:var(--faint)}
+  .field .vmsg{font:600 11px/1 var(--mono);min-height:14px}
+  .field.valid input{border-color:rgba(58,210,159,.5)}
+  .field.invalid input{border-color:rgba(255,93,108,.5)}
+
+  /* passport / proof of presence */
+  .passwrap{margin-top:26px;display:none;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+  .passwrap.show{display:grid;animation:fade .5s ease}
+  @media(max-width:680px){.passwrap{grid-template-columns:1fr}}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  #passport{border-radius:16px;border:1px solid var(--line2);box-shadow:0 24px 60px -24px rgba(52,227,212,.4)}
+  .passmeta h4{font-size:18px;font-weight:800;margin-bottom:10px}
+  .passmeta p{font-size:14px;color:var(--muted);margin-bottom:18px;max-width:380px}
+
+  /* sponsors */
+  .matrix{margin-top:10px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .matrix table{width:100%;border-collapse:collapse}
+  .matrix th,.matrix td{padding:16px 20px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+  .matrix thead th{background:var(--panel);font:700 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .matrix tbody td{color:var(--muted)}
+  .matrix tbody td:first-child{color:var(--ink);font-weight:600}
+  .matrix .tier{text-align:center;font-weight:700;transition:.3s}
+  .matrix .tier.alpha{color:var(--gold)}.matrix .tier.beta{color:var(--cyan)}.matrix .tier.gamma{color:var(--bio)}
+  .matrix col.hl{background:rgba(52,227,212,.06)}
+  .sponsorhead{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .sponsorhead button{background:var(--panel);border:1px solid var(--line);color:var(--muted);font:600 12px/1 var(--mono);letter-spacing:.06em;padding:11px 18px;border-radius:9px;cursor:pointer;transition:.2s}
+  .sponsorhead button.active{color:var(--abyss)}
+  .sponsorhead button.alpha.active{background:var(--gold);border-color:var(--gold)}
+  .sponsorhead button.beta.active{background:var(--cyan);border-color:var(--cyan)}
+  .sponsorhead button.gamma.active{background:var(--bio);border-color:var(--bio)}
+
+  /* PWA scoring */
+  .pwacard{padding:28px}
+  .scoreboard{margin-top:18px}
+  .srow{display:flex;align-items:center;gap:14px;padding:13px 10px;border-bottom:1px solid var(--line)}
+  .srow:last-child{border-bottom:0}
+  .srow .rk{width:26px;font:800 14px/1 var(--mono);color:var(--faint);text-align:center}
+  .srow .t{font-weight:600;font-size:14px}
+  .srow .sc{margin-left:auto;font:800 14px/1 var(--mono);color:var(--cyan)}
+  .srow .delta{font:600 11px/1 var(--mono);color:var(--ok);width:54px;text-align:right}
+  .cachebar{display:flex;align-items:center;gap:10px;margin-top:18px;padding:12px 16px;border-radius:10px;background:rgba(58,210,159,.06);border:1px solid rgba(58,210,159,.25);font:600 12px/1.4 var(--mono);color:var(--ok)}
+  .offline-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.4}}
+
+  footer{padding:60px 0 50px;border-top:1px solid var(--line);margin-top:60px;text-align:center}
+  footer .fbrand{display:inline-flex;align-items:center;gap:12px;margin-bottom:18px}
+  footer .fl{color:var(--faint);font:500 13px/1.8 var(--mono);letter-spacing:.04em}
+  footer .forg{color:var(--muted);font-size:13px;margin-top:8px}
+
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);z-index:100;
+    background:var(--deep);border:1px solid var(--cyan-dim);border-radius:12px;padding:14px 22px;color:var(--ink);
+    font:600 13px/1 var(--font);box-shadow:0 20px 50px -20px rgba(0,0,0,.7);transition:.4s;opacity:0}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+  @media(prefers-reduced-motion:reduce){#neural{display:none}.ev{opacity:1;transform:none}}
+
+  /* ============ HERITAGE AXIS — shared ============ */
+  .heritage{--accent:var(--sand-lt);--accent-deep:var(--sand);}
+  .heritage .sectag{color:var(--sand-lt)}
+  .heritage-band{position:relative;background:
+    radial-gradient(900px 500px at 85% 0%,rgba(200,149,78,.08),transparent 60%),
+    radial-gradient(700px 500px at 0% 100%,rgba(122,90,46,.07),transparent 55%)}
+  .dual-tagline{display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:24px}
+  .dual-tagline .seg{font:600 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase}
+  .dual-tagline .msg{color:var(--sand-lt)}.dual-tagline .tech{color:var(--cyan)}
+  .dual-tagline .amp{color:var(--faint);font-size:14px}
+  .subtitle-journey{font-size:clamp(16px,2.4vw,22px);font-weight:600;line-height:1.4;margin:6px 0 26px;
+    background:linear-gradient(100deg,var(--sand-lt),var(--rose) 40%,var(--bio) 75%,var(--cyan));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;max-width:780px;margin-left:auto;margin-right:auto}
+
+  /* journey rail (baptism -> petra) */
+  .journey{display:flex;align-items:center;gap:0;margin:40px auto 0;max-width:760px;flex-wrap:wrap;justify-content:center}
+  .jnode{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;min-width:90px}
+  .jnode .ic{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;
+    border:1px solid var(--line2);background:var(--glass);backdrop-filter:blur(6px)}
+  .jnode .lb{font:600 9px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
+  .jseg{height:1px;flex:1;min-width:24px;background:linear-gradient(90deg,var(--sand-dim),var(--cyan-dim));margin-top:-18px}
+
+  /* ============ ABOUT THE VISION ============ */
+  .visiongrid{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;margin-top:40px}
+  @media(max-width:880px){.visiongrid{grid-template-columns:1fr}}
+  .vcard{padding:32px;border-radius:var(--r);position:relative;overflow:hidden}
+  .vcard.big{background:linear-gradient(160deg,rgba(40,28,14,.5),var(--well));border:1px solid var(--sand-dim)}
+  .vcard.tech{background:linear-gradient(160deg,var(--deep),var(--well));border:1px solid var(--line)}
+  .vcard .ico{font-size:26px;margin-bottom:16px;display:block}
+  .vcard h3{font-size:20px;font-weight:800;margin-bottom:14px;letter-spacing:.01em}
+  .vcard p{color:var(--muted);font-size:14.5px;line-height:1.7;margin-bottom:14px}
+  .vcard .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .hchip{font:600 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 11px;border-radius:6px;
+    color:var(--sand-lt);border:1px solid var(--sand-dim);background:rgba(200,149,78,.06)}
+  .royalcard{margin-top:24px;padding:26px 30px;border-radius:var(--r);border:1px solid var(--sand-dim);
+    background:linear-gradient(100deg,rgba(200,149,78,.1),transparent);display:flex;gap:20px;align-items:flex-start}
+  .royalcard .crown{font-size:28px;flex-shrink:0}
+  .royalcard h4{font-size:16px;font-weight:700;color:var(--sand-lt);margin-bottom:8px}
+  .royalcard p{color:var(--muted);font-size:14px;line-height:1.7}
+
+  /* ============ ACCORDION (Pillars) ============ */
+  .accordion{margin-top:36px;display:flex;flex-direction:column;gap:12px}
+  .acc{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:linear-gradient(180deg,var(--deep),var(--well));transition:border-color .3s}
+  .acc.open{border-color:var(--sand-dim)}
+  .acc-head{display:flex;align-items:center;gap:16px;padding:22px 26px;cursor:pointer;user-select:none}
+  .acc-head .num{font:700 13px/1 var(--mono);color:var(--sand-lt);letter-spacing:.06em;flex-shrink:0}
+  .acc-head .ttl{font-size:17px;font-weight:700}
+  .acc-head .ic{margin-left:auto;font-size:20px;color:var(--muted);transition:transform .35s;flex-shrink:0}
+  .acc.open .acc-head .ic{transform:rotate(45deg);color:var(--sand-lt)}
+  .acc-body{max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.4,0,.2,1)}
+  .acc-body .inner{padding:0 26px 24px 58px;color:var(--muted);font-size:14.5px;line-height:1.75}
+  .acc-body .inner .feat{display:flex;gap:11px;margin-top:12px}
+  .acc-body .inner .feat .b{color:var(--cyan);flex-shrink:0;font:700 12px/1.6 var(--mono)}
+  .acc-body .inner .feat b{color:var(--ink);font-weight:600}
+
+  /* ============ CHALLENGE TABS ============ */
+  .chtabs{display:flex;gap:10px;flex-wrap:wrap;margin:36px 0 28px}
+  .chtabs button{background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--line);color:var(--muted);
+    font:600 13px/1 var(--font);letter-spacing:.02em;padding:13px 20px;border-radius:11px;cursor:pointer;transition:.25s;display:flex;align-items:center;gap:9px}
+  .chtabs button:hover{border-color:var(--sand-dim);color:var(--ink)}
+  .chtabs button.active{background:rgba(200,149,78,.12);border-color:var(--sand);color:var(--sand-lt)}
+  .chpanel{display:none;animation:fade .5s ease}
+  .chpanel.active{display:grid}
+  .chpanel{grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
+  @media(max-width:820px){.chpanel.active{grid-template-columns:1fr}}
+  .chmain{padding:34px;border-radius:var(--r);background:linear-gradient(160deg,rgba(40,28,14,.4),var(--well));border:1px solid var(--sand-dim)}
+  .chmain .glyph{font-size:34px;margin-bottom:18px}
+  .chmain h3{font-size:24px;font-weight:800;margin-bottom:14px}
+  .chmain p{color:var(--muted);font-size:15px;line-height:1.75}
+  .chside{display:flex;flex-direction:column;gap:14px}
+  .chfeat{padding:20px 22px;border-radius:12px;background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--line)}
+  .chfeat .h{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);margin-bottom:9px}
+  .chfeat p{color:var(--muted);font-size:13.5px;line-height:1.6}
+
+  /* ============ EXPERIENCE CARDS ============ */
+  .expgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}
+  @media(max-width:880px){.expgrid{grid-template-columns:1fr}}
+  .expcard{padding:30px;border-radius:var(--r);background:linear-gradient(180deg,var(--deep),var(--well));border:1px solid var(--line);transition:.3s;position:relative;overflow:hidden}
+  .expcard::before{content:"";position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,var(--sand-lt),var(--cyan));opacity:0;transition:.3s}
+  .expcard:hover{transform:translateY(-5px);border-color:var(--sand-dim)}
+  .expcard:hover::before{opacity:1}
+  .expcard .ic{font-size:28px;margin-bottom:16px;display:block}
+  .expcard h3{font-size:18px;font-weight:700;margin-bottom:12px;line-height:1.3}
+  .expcard p{color:var(--muted);font-size:14px;line-height:1.7}
+  .expcard .partner{margin-top:16px;font:600 11px/1.4 var(--mono);letter-spacing:.04em;color:var(--sand-lt)}
+</style>
+</head>
+<body>
+
+<canvas id="neural"></canvas>
+<div class="veil"></div>
+
+<div class="content">
+<!-- NAV -->
+<div class="topbar">
+  <div class="brand"><svg viewBox="0 0 160 180" width="30" height="34" id="navmark"></svg><span class="wm">MIMIC</span></div>
+  <div class="navlinks">
+    <a onclick="jump('vision')">Vision</a>
+    <a onclick="jump('pillars')">Pillars</a>
+    <a onclick="jump('challenges')">Challenges</a>
+    <a onclick="jump('threat')">Live-Fire Map</a>
+    <a onclick="jump('experience')">Experience</a>
+    <a onclick="jump('venue')">Venue</a>
+    <a onclick="jump('register')">Register</a>
+    <a onclick="jump('sponsors')">Sponsors</a>
+  </div>
+  <div class="topcta">
+    <span class="pill">● REGISTRATION OPEN</span>
+    <button class="btn btn-primary btn-sm" onclick="jump('register')">Register →</button>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="spotlight" id="spotlight"></div>
+  <div class="container">
+    <div class="orgs">
+      <span class="co">Co-hosted by</span>
+      <span class="o">◆ Jordan Cyber Club</span>
+      <span class="dotsep"></span>
+      <span class="o">◈ Obscure</span>
+    </div>
+    <div class="statusline"><span class="livedot"></span>A NATIONAL INITIATIVE · REGISTRATION OPEN · 2026 EDITION</div>
+    <div class="eyebrow">Jordan Platform for AI &amp; Cybersecurity Innovation</div>
+    <h1 class="htitle"><span class="decrypt" data-text="Jordan Platform for AI">Jordan Platform for AI</span><br><span class="l2 decrypt" data-text="&amp; Cybersecurity Innovation">&amp; Cybersecurity Innovation</span></h1>
+    <p class="subtitle-journey">"From the Baptism of Christ to Petra: The Journey of AI in the Land of the Message."</p>
+    <div class="dual-tagline">
+      <span class="seg msg">Land of Message</span>
+      <span class="amp">&amp;</span>
+      <span class="seg tech">Land of Technology</span>
+    </div>
+    <p class="hsub">Where <b>AI-native solutions</b> meet <b>realistic threat scenarios</b> — and a nation turns its heritage into the world's most ambitious AI canvas.</p>
+    <div class="datechip">📅 August 17, 2026 · The Royal Cultural Center</div>
+    <div class="countdown-hero" id="heroCountdown" aria-label="Countdown to event"></div>
+    <div class="cta">
+      <button class="btn btn-primary" onclick="jump('register')">Secure your place →</button>
+      <button class="btn btn-ghost" onclick="jump('vision')">Explore the vision</button>
+    </div>
+    <div class="journey">
+      <div class="jnode"><span class="ic">🕊️</span><span class="lb">Baptism Site</span></div>
+      <span class="jseg"></span>
+      <div class="jnode"><span class="ic">📜</span><span class="lb">The Narrative</span></div>
+      <span class="jseg"></span>
+      <div class="jnode"><span class="ic">🧠</span><span class="lb">AI &amp; Innovation</span></div>
+      <span class="jseg"></span>
+      <div class="jnode"><span class="ic">🏛️</span><span class="lb">Eternal Petra</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n"><span>2,400</span>+</div><div class="l">Registered minds</div></div>
+      <div class="stat"><div class="n">6</div><div class="l">Challenge tracks</div></div>
+      <div class="stat"><div class="n"><span>3</span></div><div class="l">Live activations</div></div>
+      <div class="stat"><div class="n"><span>JD</span> 50K</div><div class="l">Prize pool</div></div>
+    </div>
+    <div class="scrollcue"><span>Scroll to descend</span><span class="mouse"></span></div>
+  </div>
+  <div class="ticker">
+    <div class="track" id="tickerTrack">
+      <span>Adversarial ML</span><span>Zero-Day Defense</span><span>Neural Cryptography</span><span>Live-Fire Range</span><span>Deception Tech</span><span>LLM Red-Teaming</span><span>Digital Forensics</span><span>Post-Quantum</span><span>Ethical AI</span><span>SOC Operations</span>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT THE VISION -->
+<section class="sec heritage heritage-band" id="vision">
+  <div class="container">
+    <div class="sectag">◆ About the Vision</div>
+    <h2 class="sech">A national initiative, etched in stone and code.</h2>
+    <p class="secp">MIMIC is evolving from a competition into a permanent national institution — where Jordan's civilizational story becomes the proving ground for responsible, world-class AI.</p>
+    <div class="visiongrid">
+      <div class="vcard big">
+        <span class="ico">🏛️</span>
+        <h3>The National Center for Heritage AI</h3>
+        <p>MIMIC anchors a permanent institution: a <b style="color:var(--ink)">living laboratory for tourism AI</b>, a <b style="color:var(--ink)">digital archive for the Jordanian narrative</b>, and a <b style="color:var(--ink)">global academic collaboration hub</b> — preserving the past with the most advanced tools of the future.</p>
+        <p>It transforms a single event into year-round national capacity: research, talent, and infrastructure that endure long after the closing ceremony.</p>
+        <div class="chips">
+          <span class="hchip">Tourism AI Lab</span>
+          <span class="hchip">Digital Narrative Archive</span>
+          <span class="hchip">Academic Hub</span>
+        </div>
+      </div>
+      <div class="vcard tech">
+        <span class="ico">🧭</span>
+        <h3>Aligned with Jordan 2030</h3>
+        <p>The initiative directly supports <b style="color:var(--ink)">Royal Directives</b> to enhance infrastructure at the Baptism Site and to promote Jordan's religious and cultural tourism on the global stage.</p>
+        <p>Every challenge, dataset, and prototype is designed to feed the national 2030 strategy — turning innovation into measurable economic and diplomatic impact.</p>
+        <div class="chips">
+          <span class="hchip" style="color:var(--cyan);border-color:var(--cyan-dim);background:rgba(52,227,212,.06)">Religious Tourism</span>
+          <span class="hchip" style="color:var(--cyan);border-color:var(--cyan-dim);background:rgba(52,227,212,.06)">Vision 2030</span>
+        </div>
+      </div>
+    </div>
+    <div class="royalcard">
+      <span class="crown">👑</span>
+      <div>
+        <h4>Under Royal Directives</h4>
+        <p>Enhancing the Baptism Site of Jesus Christ (Al-Maghtas) — a UNESCO World Heritage pilgrimage destination — and projecting the Land of the Message to a global audience through technology, scholarship, and immersive experience.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEVELOPMENTAL PILLARS -->
+<section class="sec heritage" id="pillars">
+  <div class="container">
+    <div class="sectag">◆ Developmental Pillars</div>
+    <h2 class="sech">Six pillars, one platform.</h2>
+    <p class="secp">The architecture of a national AI institution — expand each pillar to see how the vision becomes operational.</p>
+    <div class="accordion" id="pillarAcc">
+      <div class="acc">
+        <div class="acc-head"><span class="num">01</span><span class="ttl">Strategic Development</span><span class="ic">+</span></div>
+        <div class="acc-body"><div class="inner">
+          Transitioning MIMIC into a permanent <b>National AI Academy</b> — building durable talent pipelines rather than one-off winners.
+          <div class="feat"><span class="b">▸</span><span>A <b>year-long mentorship program</b> pairing participants with industry and academic leaders.</span></div>
+          <div class="feat"><span class="b">▸</span><span>A <b>"Digital Reputation Passport"</b> linked with global recruitment platforms — turning competition performance into verifiable, hireable credentials.</span></div>
+        </div></div>
+      </div>
+      <div class="acc">
+        <div class="acc-head"><span class="num">02</span><span class="ttl">Technical Innovation</span><span class="ic">+</span></div>
+        <div class="acc-body"><div class="inner">
+          Pushing the frontier of how heritage and AI intersect.
+          <div class="feat"><span class="b">▸</span><span><b>Metaverse Jordan</b> — AR experiences and Digital Twins of national landmarks.</span></div>
+          <div class="feat"><span class="b">▸</span><span><b>Human-in-the-Loop AI Judging</b> — expert oversight blended with algorithmic scoring for fairness and transparency.</span></div>
+          <div class="feat"><span class="b">▸</span><span>A <b>"Responsible AI" track</b> measuring the carbon footprint of algorithms — efficiency as a first-class metric.</span></div>
+        </div></div>
+      </div>
+      <div class="acc">
+        <div class="acc-head"><span class="num">03</span><span class="ttl">Economic Model</span><span class="ic">+</span></div>
+        <div class="acc-body"><div class="inner">
+          A self-sustaining engine that converts innovation into investment.
+          <div class="feat"><span class="b">▸</span><span><b>"Impact Tickets"</b> — $500 corporate grants that fund participation and link sponsors to talent.</span></div>
+          <div class="feat"><span class="b">▸</span><span>A parallel <b>100,000 JOD Investor Hackathon</b> connecting builders with capital.</span></div>
+          <div class="feat"><span class="b">▸</span><span><b>Commemorative Digital Heritage Collectibles</b> — soulbound, non-speculative passports marking participation and milestones.</span></div>
+        </div></div>
+      </div>
+      <div class="acc">
+        <div class="acc-head"><span class="num">04</span><span class="ttl">Inclusivity &amp; Reach</span><span class="ic">+</span></div>
+        <div class="acc-body"><div class="inner">
+          Ensuring no governorate and no ability level is left behind.
+          <div class="feat"><span class="b">▸</span><span><b>"Mobile AI Labs"</b> — equipped units deployed to remote governorates to democratize access.</span></div>
+          <div class="feat"><span class="b">▸</span><span>An <b>Accessibility track</b> leveraging voice-over and Braille technology so the platform is inclusive by design.</span></div>
+        </div></div>
+      </div>
+      <div class="acc">
+        <div class="acc-head"><span class="num">05</span><span class="ttl">Marketing Strategy</span><span class="ic">+</span></div>
+        <div class="acc-body"><div class="inner">
+          Turning a national event into global cultural content.
+          <div class="feat"><span class="b">▸</span><span>A <b>6-part Web-Series</b> on global streaming platforms documenting the journey.</span></div>
+          <div class="feat"><span class="b">▸</span><span>A viral <b>"Silent Influencer" puzzle campaign</b> — cryptic heritage challenges seeded across social channels.</span></div>
+        </div></div>
+      </div>
+      <div class="acc">
+        <div class="acc-head"><span class="num">06</span><span class="ttl">National Impact</span><span class="ic">+</span></div>
+        <div class="acc-body"><div class="inner">
+          Embedding MIMIC into the machinery of the national strategy.
+          <div class="feat"><span class="b">▸</span><span><b>Open Data MoUs</b> with the Central Bank of Jordan to fuel the 2030 strategy with real datasets.</span></div>
+          <div class="feat"><span class="b">▸</span><span>An <b>"Innovation Ambassador"</b> diplomatic title recognizing those who carry Jordan's tech story abroad.</span></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CORE CHALLENGES -->
+<section class="sec heritage heritage-band" id="challenges">
+  <div class="container">
+    <div class="sectag">◆ Core Challenges</div>
+    <h2 class="sech">Five frontiers where heritage meets AI.</h2>
+    <p class="secp">Each challenge fuses a pillar of the Jordanian story with a genuine AI research frontier.</p>
+    <div class="chtabs" id="chTabs">
+      <button class="active" data-ch="petra" onclick="chTab('petra',this)">🏛️ Eternal Petra</button>
+      <button data-ch="baptism" onclick="chTab('baptism',this)">🕊️ Baptism Site</button>
+      <button data-ch="narrative" onclick="chTab('narrative',this)">📜 The Narrative</button>
+      <button data-ch="prophets" onclick="chTab('prophets',this)">✨ Land of Prophets</button>
+      <button data-ch="green" onclick="chTab('green',this)">🌿 Green AI</button>
+    </div>
+
+    <div class="chpanel active" data-ch="petra">
+      <div class="chmain"><span class="glyph">🏛️</span><h3>Eternal Petra</h3>
+        <p>Build a high-fidelity <b style="color:var(--ink)">3D Digital Twin</b> of the Rose City, and deploy AI to <b style="color:var(--ink)">decipher unread Nabataean inscriptions</b> — using computer vision and language models to recover voices silent for two thousand years.</p></div>
+      <div class="chside">
+        <div class="chfeat"><div class="h">AI Domain</div><p>Computer vision · photogrammetry · ancient-script NLP · generative reconstruction.</p></div>
+        <div class="chfeat"><div class="h">Heritage Outcome</div><p>A navigable digital Petra for global visitors and a decoded corpus of Nabataean text for scholars.</p></div>
+      </div>
+    </div>
+
+    <div class="chpanel" data-ch="baptism">
+      <div class="chmain"><span class="glyph">🕊️</span><h3>Baptism Site (Al-Maghtas)</h3>
+        <p>Design <b style="color:var(--ink)">immersive pilgrimage apps</b> with customized, multilingual content and <b style="color:var(--ink)">digital heritage puzzles</b> — guiding visitors through the sacred geography of where Christ was baptized.</p></div>
+      <div class="chside">
+        <div class="chfeat"><div class="h">AI Domain</div><p>Multilingual NLP · AR wayfinding · personalization · speech synthesis.</p></div>
+        <div class="chfeat"><div class="h">Heritage Outcome</div><p>A world-class digital pilgrimage experience that scales religious tourism globally.</p></div>
+      </div>
+    </div>
+
+    <div class="chpanel" data-ch="narrative">
+      <div class="chmain"><span class="glyph">📜</span><h3>The Jordanian Narrative</h3>
+        <p>Use <b style="color:var(--ink)">NLP to build a smart database</b> of historical narratives, and apply <b style="color:var(--ink)">predictive AI</b> to model Jordan's future — a living, queryable memory of the nation.</p></div>
+      <div class="chside">
+        <div class="chfeat"><div class="h">AI Domain</div><p>Knowledge graphs · large language models · time-series forecasting.</p></div>
+        <div class="chfeat"><div class="h">Heritage Outcome</div><p>A national digital archive that researchers, students, and citizens can interrogate in natural language.</p></div>
+      </div>
+    </div>
+
+    <div class="chpanel" data-ch="prophets">
+      <div class="chmain"><span class="glyph">✨</span><h3>Land of Prophets</h3>
+        <p>Create <b style="color:var(--ink)">smart religious-tourism apps</b> and interactive platforms for youth, built in <b style="color:var(--ink)">partnership with global churches</b> and faith communities worldwide.</p></div>
+      <div class="chside">
+        <div class="chfeat"><div class="h">AI Domain</div><p>Recommendation systems · interactive storytelling · community platforms.</p></div>
+        <div class="chfeat"><div class="h">Heritage Outcome</div><p>Jordan positioned as the digital gateway to the holy sites of the Abrahamic faiths.</p></div>
+      </div>
+    </div>
+
+    <div class="chpanel" data-ch="green">
+      <div class="chmain"><span class="glyph">🌿</span><h3>Green AI</h3>
+        <p>Deploy <b style="color:var(--ink)">drone surveillance</b>, <b style="color:var(--ink)">satellite deep learning</b>, and <b style="color:var(--ink)">climate simulation</b> to monitor and protect Jordan's irreplaceable archaeological sites from erosion and climate threat.</p></div>
+      <div class="chside">
+        <div class="chfeat"><div class="h">AI Domain</div><p>Remote sensing · semantic segmentation · environmental modeling.</p></div>
+        <div class="chfeat"><div class="h">Heritage Outcome</div><p>A predictive early-warning shield for the nation's heritage in a changing climate.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AGENDA -->
+<section class="sec" id="agenda">
+  <div class="container">
+    <div class="sectag">📅 Chronological Multi-Track Agenda</div>
+    <h2 class="sech">One day. Three activations.</h2>
+    <p class="secp">Filter by track or scroll the timeline — each milestone animates into focus as the day descends from surface to abyss.</p>
+    <div class="trackfilter">
+      <button class="active" data-tk="all" onclick="filterTrack('all',this)">All Tracks</button>
+      <button data-tk="ceremony" onclick="filterTrack('ceremony',this)">Ceremony</button>
+      <button data-tk="ai" onclick="filterTrack('ai',this)">AI Exhibition</button>
+      <button data-tk="comp" onclick="filterTrack('comp',this)">Competition</button>
+    </div>
+    <div class="agenda" id="agendaList">
+      <div class="ev glass" data-tk="ceremony"><span class="node"></span><div class="body">
+        <span class="time">10:00 AM</span><span class="tk">Ceremony</span>
+        <h3>Kickoff — Opening Ceremony</h3>
+        <p>A high-impact opening in the main auditorium featuring state-of-the-art projection mapping across the hall.</p>
+      </div></div>
+      <div class="ev glass" data-tk="ai"><span class="node"></span><div class="body">
+        <span class="time">11:30 AM</span><span class="tk">AI Exhibition</span>
+        <h3>The Gateway — AI Exhibition Zone Launch</h3>
+        <p>Official opening of the AI Exhibition Zone: live demos, research showcases, and hands-on adversarial-ML stations.</p>
+      </div></div>
+      <div class="ev glass" data-tk="comp"><span class="node"></span><div class="body">
+        <span class="time">12:00 PM</span><span class="tk">Competition</span>
+        <h3>Core Activation — The Network Goes Green</h3>
+        <p>The live cybersecurity competition environment goes green for all registered teams. Instances spin up, the Live-Fire map ignites, the clock starts.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- THREAT MAP -->
+<section class="sec" id="threat">
+  <div class="container">
+    <div class="sectag">🛰️ Live-Fire Cyber-AI Threat Map</div>
+    <h2 class="sech">Watch the battle in real time.</h2>
+    <p class="secp" style="margin-bottom:30px">When the competition goes live, every offensive and defensive action renders here as a glowing vector — a real-time pulse of the national arena.</p>
+    <div class="threatwrap">
+      <canvas id="threatmap"></canvas>
+      <div class="tmstats">
+        <div class="tmstat off"><div class="l">Offense</div><div class="v" id="offScore">0</div></div>
+        <div class="tmstat def"><div class="l">Defense</div><div class="v" id="defScore">0</div></div>
+      </div>
+      <div class="tmlegend">
+        <span><i style="background:#ff5d6c"></i>Attack vector</span>
+        <span><i style="background:#3ad29f"></i>Defense / block</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPETITION HUB -->
+<section class="sec" id="hub">
+  <div class="container">
+    <div class="sectag">💻 Cybersecurity Competition Hub</div>
+    <h2 class="sech">The rules of engagement.</h2>
+    <div class="grid2" style="margin-top:36px">
+      <div class="glass infocard">
+        <h3>🎯 The Challenge</h3>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:16px">Full scenario details are safely housed inside the integrated dashboard download section — released to teams the moment the network goes green.</p>
+        <div class="tagrow"><span class="tg ai">AI / Adversarial ML</span><span class="tg">Web</span><span class="tg">Forensics</span><span class="tg">Crypto</span><span class="tg">PWN</span><span class="tg">Blue Team</span></div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:20px" onclick="toast('Scenario brief unlocks when the network goes green at 12:00 PM')">⬡ Dashboard download section</button>
+      </div>
+      <div class="glass infocard">
+        <h3>📋 Eligibility &amp; Rules</h3>
+        <ul class="rulelist">
+          <li><span class="ic">▸</span><span><b>Max team size:</b> 4 participants per squad.</span></li>
+          <li><span class="ic">▸</span><span><b>Age:</b> Undergraduate students &amp; young professionals under 28.</span></li>
+          <li><span class="ic">▸</span><span><b>Code of Conduct:</b> Read our comprehensive, legally binding safety protocols via the <a style="color:var(--cyan)" onclick="toast('Opening Code of Conduct Portal…')">Code of Conduct Portal ↗</a>.</span></li>
+        </ul>
+      </div>
+      <div class="glass infocard" style="grid-column:1/-1">
+        <h3>🛡️ Safety &amp; Ethics Policy</h3>
+        <p style="color:var(--muted);font-size:14px">Our framework incorporates strict <b style="color:var(--ink)">data anonymization</b> practices and robust <b style="color:var(--ink)">Ethical AI Guidelines</b> to govern all sandbox-environment automation tools. Every offensive technique is contained, monitored, and reversible.</p>
+        <div class="tagrow" style="margin-top:16px"><span class="tg ok">Data Anonymization</span><span class="tg ok">Ethical AI Guidelines</span><span class="tg ok">Sandboxed Automation</span><span class="tg ok">Full Audit Trail</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VENUE -->
+<section class="sec" id="venue">
+  <div class="container">
+    <div class="sectag">📍 Elite Venue &amp; Logistics</div>
+    <h2 class="sech">The Royal Cultural Center.</h2>
+    <div class="grid2" style="margin-top:36px;align-items:stretch">
+      <div class="glass infocard">
+        <h3>🏛️ Getting there</h3>
+        <p class="addr"><b>The Royal Cultural Center</b><br>Queen Alia St. Bldg. 22<br>Adjacent to Ministry of Interior<br>Sports City, Amman, Jordan</p>
+        <div class="tagrow" style="margin-top:20px"><span class="tg">Free parking</span><span class="tg">Accessible</span><span class="tg ai">Fiber uplink</span></div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:20px" onclick="window.open('https://www.google.com/maps/search/Royal+Cultural+Center+Amman','_blank')">Open in Google Maps ↗</button>
+      </div>
+      <div class="mapwrap">
+        <iframe loading="lazy" title="Royal Cultural Center map"
+          src="https://www.google.com/maps?q=Royal%20Cultural%20Center%20Amman%20Jordan&output=embed"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTICIPANT EXPERIENCE -->
+<section class="sec heritage heritage-band" id="experience">
+  <div class="container">
+    <div class="sectag">◆ Participant Experience</div>
+    <h2 class="sech">More than a competition — a journey.</h2>
+    <p class="secp">Every participant leaves with credentials, connections, and a place in the national story.</p>
+    <div class="expgrid">
+      <div class="expcard">
+        <span class="ic">🛂</span>
+        <h3>Digital Passport for Jordanian Heritage</h3>
+        <p>A personal passport that tracks every <b style="color:var(--ink)">virtual and physical visit</b> across the nation's heritage sites — stamped as you explore Petra, the Baptism Site, and beyond, blending real travel with the digital twin.</p>
+        <div class="partner">Tracks virtual + physical journeys</div>
+      </div>
+      <div class="expcard">
+        <span class="ic">🎓</span>
+        <h3>Digital Talent Academy</h3>
+        <p>A structured learning track partnering with the <b style="color:var(--ink)">International Orthodox University of the Baptism Site</b> — pairing world-class AI curriculum with the sacred geography that inspires it.</p>
+        <div class="partner">In partnership with IOU, Baptism Site</div>
+      </div>
+      <div class="expcard">
+        <span class="ic">🕊️</span>
+        <h3>Civilizational Dialogue Forum</h3>
+        <p>A gathering of technologists, scholars, and faith leaders — culminating each year in the signing of the <b style="color:var(--ink)">"Jordan AI &amp; Heritage Declaration,"</b> a living charter for ethical, heritage-rooted innovation.</p>
+        <div class="partner">Culminates in the annual Declaration</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTRATION -->
+<section class="sec" id="register">
+  <div class="container">
+    <div class="sectag">🎟️ Secure Tiered Registration</div>
+    <h2 class="sech">Choose your entry.</h2>
+    <p class="secp">Glassmorphic forms with real-time validation. Submit to instantly generate your AI <b style="color:var(--ink)">Proof-of-Presence</b> passport.</p>
+    <div class="regtabs">
+      <button class="active" data-reg="comp" onclick="regTab('comp',this)">
+        <div class="n">01 / CHALLENGE</div><div class="t">Challenge Participants</div><div class="d">Compete in the live arena</div></button>
+      <button data-reg="general" onclick="regTab('general',this)">
+        <div class="n">02 / GENERAL</div><div class="t">General Entry — Opening &amp; Expo</div><div class="d">Tech enthusiasts &amp; visitors</div></button>
+      <button data-reg="press" onclick="regTab('press',this)">
+        <div class="n">03 / PRESS</div><div class="t">Media &amp; Press</div><div class="d">Fast-track accreditation</div></button>
+    </div>
+
+    <div class="glass regform">
+      <form id="regForm" novalidate>
+        <div class="formgrid" id="formFields"></div>
+        <button type="submit" class="btn btn-primary" style="margin-top:24px;width:100%;justify-content:center">Generate my Proof-of-Presence →</button>
+      </form>
+
+      <div class="passwrap" id="passwrap">
+        <canvas id="passport" width="340" height="214"></canvas>
+        <div class="passmeta">
+          <h4>◈ Your Proof-of-Presence is ready</h4>
+          <p>A unique cryptographic passport, generated from your identity and tech interests — no two are alike. Share it, or save it as your event badge.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" onclick="downloadPass()">⬇ Download passport</button>
+            <button class="btn btn-ghost btn-sm" onclick="sharePass()">↗ Share</button>
+          </div>
+          <div id="qrTicket" style="display:none;align-items:center;gap:16px;margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:12px;background:rgba(4,7,13,.4)">
+            <canvas id="qrCanvas" width="120" height="120" style="border-radius:8px;background:#fff;padding:6px"></canvas>
+            <div>
+              <div style="font:700 12px/1 var(--mono);color:var(--cyan);letter-spacing:.06em">SCAN-TO-ENTER QR PASS</div>
+              <p style="font-size:12.5px;color:var(--muted);margin-top:8px;max-width:240px">Present this at the door for instant check-in to the Opening &amp; Expo. Encodes your entry token offline.</p>
+              <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="downloadQR()">⬇ Save QR pass</button>
+            </div>
+          </div>
+          <p class="qrnote">Generated locally &amp; procedurally. In production the passport calls a text-to-image pipeline and the QR encodes a signed entry token.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SPONSORS -->
+<section class="sec" id="sponsors">
+  <div class="container">
+    <div class="sectag">💎 Tiered Sponsor Packages</div>
+    <h2 class="sech">Power the deep.</h2>
+    <p class="secp" style="margin-bottom:24px">Three elite tiers. Hover or select to scale the matrix and compare benefits.</p>
+    <div class="sponsorhead">
+      <button class="alpha active" data-sp="alpha" onclick="spTier('alpha',this)">Alpha — Title Sponsor</button>
+      <button class="beta" data-sp="beta" onclick="spTier('beta',this)">Beta — Cyber Infrastructure</button>
+      <button class="gamma" data-sp="gamma" onclick="spTier('gamma',this)">Gamma — AI Compute Supplier</button>
+    </div>
+    <div class="matrix">
+      <table>
+        <colgroup><col><col id="colAlpha" class="hl"><col id="colBeta"><col id="colGamma"></colgroup>
+        <thead><tr><th>Benefit</th><th class="tier alpha">Alpha</th><th class="tier beta">Beta</th><th class="tier gamma">Gamma</th></tr></thead>
+        <tbody>
+          <tr><td>Logo on main projection mapping</td><td class="tier alpha">◆ Hero</td><td class="tier beta">◇ Standard</td><td class="tier gamma">—</td></tr>
+          <tr><td>Naming rights — a challenge track</td><td class="tier alpha">✓</td><td class="tier beta">✓</td><td class="tier gamma">—</td></tr>
+          <tr><td>AI Exhibition Zone booth</td><td class="tier alpha">Prime</td><td class="tier beta">Standard</td><td class="tier gamma">Compact</td></tr>
+          <tr><td>Live-Fire map brand vectors</td><td class="tier alpha">✓</td><td class="tier beta">—</td><td class="tier gamma">✓</td></tr>
+          <tr><td>Compute credits provided</td><td class="tier alpha">—</td><td class="tier beta">—</td><td class="tier gamma">◈ Supplier</td></tr>
+          <tr><td>Keynote speaking slot</td><td class="tier alpha">12 min</td><td class="tier beta">5 min</td><td class="tier gamma">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- PWA SCOREBOARD -->
+<section class="sec" id="pwa">
+  <div class="container">
+    <div class="sectag">📱 PWA Offline Scoring Grid</div>
+    <h2 class="sech">The scoreboard that never drops.</h2>
+    <p class="secp">Indoor halls lag. MIMIC caches the live scoreboard on your device, so standings stay fluid without reloads — installable straight from the browser.</p>
+    <div class="grid2" style="margin-top:36px;align-items:start">
+      <div class="glass pwacard">
+        <h3 style="font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px">📡 Live Standings <span style="margin-left:auto;font:600 11px/1 var(--mono);color:var(--ok)">auto-refresh</span></h3>
+        <div class="scoreboard" id="scoreboard"></div>
+        <div class="cachebar"><span class="offline-dot"></span><span id="cacheMsg">Cached locally — last sync just now. Works offline.</span></div>
+      </div>
+      <div class="glass pwacard">
+        <h3 style="font-size:16px;font-weight:700">⬇ Install the MIMIC app</h3>
+        <p style="color:var(--muted);font-size:14px;margin:14px 0 20px">Add MIMIC to your home screen for an offline-first scoreboard, push standings, and instant access during the live event.</p>
+        <ul class="rulelist" style="margin-bottom:22px">
+          <li><span class="ic">▸</span><span>Local scoreboard cache — no reload lag</span></li>
+          <li><span class="ic">▸</span><span>Works through dead zones in the hall</span></li>
+          <li><span class="ic">▸</span><span>Standalone full-screen layout</span></li>
+        </ul>
+        <button class="btn btn-primary btn-sm" onclick="installPWA()">⬇ Install web app</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="fbrand"><svg viewBox="0 0 160 180" width="28" height="32" id="footmark"></svg><span style="font-weight:800;letter-spacing:.2em;font-size:18px">MIMIC</span></div>
+    <div class="fl">What the deep knows, no cipher can hide.</div>
+    <div class="forg">Co-hosted by <b style="color:var(--muted)">Jordan Cyber Club</b> &amp; <b style="color:var(--muted)">Obscure</b> · August 17, 2026 · The Royal Cultural Center, Amman</div>
+  </div>
+</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- libs (async/non-blocking — page works fully without them) -->
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+/* ---------- brand mark ---------- */
+function markSVG(){return `<defs><linearGradient id="nv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7defff"/><stop offset="1" stop-color="#1c8e88"/></linearGradient></defs>
+  <g fill="none" stroke="url(#nv)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 128 V60 q0-15 14-9 q15 6 32 30 q17-24 32-30 q14-6 14 9 V128"/>
+    <path d="M34 128 q-3 20 -18 24"/><path d="M60 128 q3 22 -9 33"/>
+    <path d="M100 128 q-3 22 9 33"/><path d="M126 128 q3 20 18 24"/></g>
+  <g fill="#5ce0ff"><circle cx="13" cy="154" r="3.2"/><circle cx="50" cy="163" r="3.2"/><circle cx="110" cy="163" r="3.2"/><circle cx="147" cy="154" r="3.2"/></g>`;}
+['navmark','footmark'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=markSVG();});
+
+/* ---------- nav helpers ---------- */
+function jump(id){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});}
+let toastT;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800);}
+
+/* ================= HERO: cursor spotlight ================= */
+(function(){
+  const sp=document.getElementById('spotlight');const hero=document.querySelector('.hero');
+  if(!sp||!hero)return;
+  hero.addEventListener('mousemove',e=>{const r=hero.getBoundingClientRect();sp.style.left=(e.clientX-r.left)+'px';sp.style.top=(e.clientY-r.top)+'px';});
+})();
+
+/* ================= HERO: decrypt text reveal ================= */
+(function(){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const chars='!<>-_\\/[]{}—=+*^?#01';
+  document.querySelectorAll('.decrypt').forEach((el,idx)=>{
+    const text=el.dataset.text;let frame=0;const queue=[];
+    const start=idx*420;
+    setTimeout(()=>{
+      for(let i=0;i<text.length;i++){const from=Math.floor(Math.random()*16);const to=from+Math.floor(Math.random()*16);queue.push({ch:text[i],from,to});}
+      let f=0;
+      const tick=()=>{let out='';let done=0;
+        for(let i=0;i<queue.length;i++){const q=queue[i];
+          if(f>=q.to){done++;out+=q.ch;}
+          else if(f>=q.from){if(!q.r||Math.random()<.28){q.r=chars[Math.floor(Math.random()*chars.length)];}out+='<span class="scr">'+q.r+'</span>';}
+          else{out+=q.ch===' '?' ':'<span class="scr">'+(q.r||chars[Math.floor(Math.random()*chars.length)])+'</span>';}
+        }
+        el.innerHTML=out;f++;
+        if(done<queue.length)requestAnimationFrame(tick);else el.textContent=text;
+      };tick();
+    },start);
+  });
+})();
+
+/* ================= HERO: live countdown ================= */
+(function(){
+  const wrap=document.getElementById('heroCountdown');if(!wrap)return;
+  const target=new Date('2026-08-17T10:00:00+03:00').getTime();
+  const units=[['days','DAYS'],['hours','HRS'],['mins','MIN'],['secs','SEC']];
+  wrap.innerHTML=units.map(u=>`<div class="cdunit"><div class="v" id="cd_${u[0]}">--</div><div class="l">${u[1]}</div></div>`).join('');
+  function tick(){
+    let d=Math.max(0,target-Date.now());
+    const days=Math.floor(d/864e5);d-=days*864e5;
+    const hrs=Math.floor(d/36e5);d-=hrs*36e5;
+    const mins=Math.floor(d/6e4);d-=mins*6e4;
+    const secs=Math.floor(d/1e3);
+    const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=String(v).padStart(2,'0');};
+    set('cd_days',days);set('cd_hours',hrs);set('cd_mins',mins);set('cd_secs',secs);
+  }
+  tick();setInterval(tick,1000);
+})();
+
+/* ================= THREE.JS NEURAL NETWORK BG ================= */
+let reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function neural(){
+  if(reduced || !window.THREE) return;
+  const canvas=document.getElementById('neural');
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,1,3000);
+  camera.position.z=620;
+  function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+  resize();addEventListener('resize',resize);
+
+  const N=window.innerWidth<700?70:130;
+  const positions=new Float32Array(N*3), vel=[];
+  for(let i=0;i<N;i++){
+    positions[i*3]=(Math.random()-.5)*1200;
+    positions[i*3+1]=(Math.random()-.5)*800;
+    positions[i*3+2]=(Math.random()-.5)*600;
+    vel.push({x:(Math.random()-.5)*.4,y:(Math.random()-.5)*.4,z:(Math.random()-.5)*.4});
+  }
+  const pg=new THREE.BufferGeometry();
+  pg.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  const pm=new THREE.PointsMaterial({color:0x34e3d4,size:4,transparent:true,opacity:.9,blending:THREE.AdditiveBlending});
+  const points=new THREE.Points(pg,pm);scene.add(points);
+
+  const lg=new THREE.BufferGeometry();
+  const lm=new THREE.LineBasicMaterial({color:0x1c8e88,transparent:true,opacity:.32,blending:THREE.AdditiveBlending});
+  const lineSeg=new THREE.LineSegments(lg,lm);scene.add(lineSeg);
+
+  const mouse={x:0,y:0};
+  addEventListener('mousemove',e=>{mouse.x=(e.clientX/innerWidth-.5);mouse.y=(e.clientY/innerHeight-.5);});
+
+  function frame(){
+    const p=pg.attributes.position.array;
+    for(let i=0;i<N;i++){
+      p[i*3]+=vel[i].x;p[i*3+1]+=vel[i].y;p[i*3+2]+=vel[i].z;
+      ['x','y','z'].forEach((ax,k)=>{const lim=[600,400,300][k];if(p[i*3+k]>lim||p[i*3+k]<-lim)vel[i][ax]*=-1;});
+    }
+    pg.attributes.position.needsUpdate=true;
+    // rebuild links between near nodes (encrypted packets)
+    const segs=[];const maxD=150;
+    for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){
+      const dx=p[i*3]-p[j*3],dy=p[i*3+1]-p[j*3+1],dz=p[i*3+2]-p[j*3+2];
+      if(dx*dx+dy*dy+dz*dz<maxD*maxD){segs.push(p[i*3],p[i*3+1],p[i*3+2],p[j*3],p[j*3+1],p[j*3+2]);}
+    }
+    lg.setAttribute('position',new THREE.Float32BufferAttribute(segs,3));
+    scene.rotation.y+=0.0006;
+    camera.position.x+=(mouse.x*120-camera.position.x)*.03;
+    camera.position.y+=(-mouse.y*80-camera.position.y)*.03;
+    camera.lookAt(scene.position);
+    renderer.render(scene,camera);
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* ================= GSAP AGENDA (with graceful fallback) ================= */
+function revealAgenda(){
+  if(window.gsap && !reduced && window.ScrollTrigger){
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.utils.toArray('.ev').forEach((el)=>{gsap.to(el,{opacity:1,x:0,duration:.7,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 85%'}});});
+  } else if(window.gsap && !reduced){
+    gsap.utils.toArray('.ev').forEach((el,i)=>gsap.to(el,{opacity:1,x:0,duration:.7,delay:i*0.08,ease:'power3.out'}));
+  } else {
+    document.querySelectorAll('.ev').forEach(e=>{e.style.opacity=1;e.style.transform='none';});
+  }
+}
+
+/* ================= ASYNC LIB BOOTSTRAP ================= */
+/* CDN libs load async so the page never blocks. Poll briefly, then init or fall back. */
+(function bootLibs(){
+  let tries=0;const maxTries=40; // ~6s
+  // immediate fallback so content is never invisible
+  document.querySelectorAll('.ev').forEach(e=>{e.style.opacity=1;e.style.transform='none';});
+  const iv=setInterval(()=>{
+    tries++;
+    if(window.THREE){neural();}
+    if(window.gsap){revealAgenda();}
+    if((window.THREE&&window.gsap)||tries>=maxTries){clearInterval(iv);}
+  },150);
+})();
+
+function filterTrack(tk,btn){
+  document.querySelectorAll('.trackfilter button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.ev').forEach(ev=>{
+    const show = tk==='all'||ev.dataset.tk===tk;
+    if(window.gsap){gsap.to(ev,{opacity:show?1:.12,duration:.4});}
+    else ev.style.opacity=show?1:.12;
+  });
+}
+
+/* ================= LIVE-FIRE THREAT MAP ================= */
+(function threat(){
+  const cv=document.getElementById('threatmap');const ctx=cv.getContext('2d');
+  function size(){cv.width=cv.clientWidth*devicePixelRatio;cv.height=420*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);}
+  size();addEventListener('resize',size);
+  const W=()=>cv.clientWidth, H=()=>420;
+  // nodes = teams (def) and threat sources (off)
+  const nodes=[];
+  for(let i=0;i<7;i++)nodes.push({x:0,y:0,def:true,r:5});
+  for(let i=0;i<5;i++)nodes.push({x:0,y:0,def:false,r:5});
+  function place(){nodes.forEach((n,i)=>{const cols=n.def?7:5;const idx=n.def?i:i-7;
+    n.x=n.def?(W()*0.18):(W()*0.82);
+    n.y=(H()/(cols+1))*(idx+1);});}
+  place();addEventListener('resize',place);
+  let beams=[];let off=0,def=0;
+  function spawn(){
+    const src=nodes[7+Math.floor(Math.random()*5)];
+    const dst=nodes[Math.floor(Math.random()*7)];
+    const blocked=Math.random()<0.55;
+    beams.push({x1:src.x,y1:src.y,x2:dst.x,y2:dst.y,t:0,blocked});
+    if(blocked){def+=Math.floor(10+Math.random()*40);}else{off+=Math.floor(10+Math.random()*40);}
+    document.getElementById('offScore').textContent=off.toLocaleString();
+    document.getElementById('defScore').textContent=def.toLocaleString();
+  }
+  let acc=0,last=performance.now();
+  function draw(now){
+    const dt=now-last;last=now;acc+=dt;
+    if(acc>650){acc=0;spawn();}
+    ctx.clearRect(0,0,W(),H());
+    // faint grid
+    ctx.strokeStyle='rgba(52,227,212,0.05)';ctx.lineWidth=1;
+    for(let x=0;x<W();x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H());ctx.stroke();}
+    for(let y=0;y<H();y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W(),y);ctx.stroke();}
+    // beams
+    beams.forEach(b=>{b.t+=0.018;
+      const x=b.x1+(b.x2-b.x1)*Math.min(b.t,1), y=b.y1+(b.y2-b.y1)*Math.min(b.t,1);
+      const col=b.blocked?'58,210,159':'255,93,108';
+      ctx.strokeStyle=`rgba(${col},0.25)`;ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(b.x1,b.y1);ctx.lineTo(x,y);ctx.stroke();
+      ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fillStyle=`rgba(${col},0.95)`;ctx.shadowBlur=12;ctx.shadowColor=`rgba(${col},0.9)`;ctx.fill();ctx.shadowBlur=0;
+      if(b.t>=1&&b.blocked){ctx.beginPath();ctx.arc(b.x2,b.y2,8+(b.t-1)*40,0,7);ctx.strokeStyle=`rgba(58,210,159,${Math.max(0,0.6-(b.t-1))})`;ctx.stroke();}
+    });
+    beams=beams.filter(b=>b.t<1.6);
+    // nodes
+    nodes.forEach(n=>{
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,7);
+      ctx.fillStyle=n.def?'#3ad29f':'#ff5d6c';ctx.shadowBlur=14;ctx.shadowColor=ctx.fillStyle;ctx.fill();ctx.shadowBlur=0;
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r+5,0,7);ctx.strokeStyle=n.def?'rgba(58,210,159,.3)':'rgba(255,93,108,.3)';ctx.stroke();
+    });
+    ctx.fillStyle='rgba(125,140,163,.6)';ctx.font='600 10px monospace';
+    ctx.fillText('DEFENDERS',nodes[0].x-28,24);ctx.fillText('THREAT SOURCES',nodes[7].x-44,24);
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ================= REGISTRATION FORMS ================= */
+const forms={
+  comp:[
+    {id:'team',label:'Team Name',ph:'e.g. Kraken Logic',type:'text',req:true},
+    {id:'lead',label:'Team Lead Full Name',ph:'Your name',type:'text',req:true},
+    {id:'email',label:'Email',ph:'you@university.edu.jo',type:'email',req:true},
+    {id:'github',label:'GitHub / LinkedIn Handle',ph:'github.com/handle',type:'text',req:true},
+    {id:'os',label:'Preferred Operating System',type:'select',opts:['Kali Linux','Parrot OS','Ubuntu','Arch','Windows + WSL','macOS'],req:true},
+    {id:'interest',label:'Primary Tech Interest',type:'select',opts:['Cryptography + Neural Networks','Adversarial ML','Web Exploitation','Digital Forensics','Binary Exploitation','Blue Team / SOC'],req:true},
+  ],
+  general:[
+    {id:'name',label:'Full Name',ph:'Your name',type:'text',req:true},
+    {id:'email',label:'Email',ph:'you@email.com',type:'email',req:true},
+    {id:'type',label:'Visitor Type',type:'select',opts:['Tech Enthusiast','Corporate Visitor','Engineering Student'],req:true},
+    {id:'org',label:'Organization / University',ph:'Optional',type:'text',req:false},
+  ],
+  press:[
+    {id:'name',label:'Full Name',ph:'Your name',type:'text',req:true},
+    {id:'outlet',label:'Media Organization',ph:'Outlet name',type:'text',req:true},
+    {id:'email',label:'Work Email',ph:'you@outlet.com',type:'email',req:true},
+    {id:'cred',label:'Press Credential ID',ph:'Accreditation number',type:'text',req:true},
+    {id:'gear',label:'Equipment Clearance Notes',ph:'e.g. 1 DSLR, 1 tripod, drone (no)',type:'text',req:false},
+  ]
+};
+let currentReg='comp';
+function renderForm(){
+  const wrap=document.getElementById('formFields');wrap.innerHTML='';
+  forms[currentReg].forEach(f=>{
+    const full=(f.type==='select'&&currentReg==='comp'&&f.id==='interest')||f.id==='gear'?' full':'';
+    const div=document.createElement('div');div.className='field'+full;div.dataset.fid=f.id;
+    let input;
+    if(f.type==='select'){input=`<select data-req="${f.req}">${f.opts.map(o=>`<option value="${o}">${o}</option>`).join('')}</select>`;}
+    else{input=`<input type="${f.type}" placeholder="${f.ph||''}" data-req="${f.req}" autocomplete="off">`;}
+    div.innerHTML=`<label>${f.label}${f.req?' *':''}</label>${input}<span class="vmsg"></span>`;
+    wrap.appendChild(div);
+  });
+  attachValidation();
+  document.getElementById('passwrap').classList.remove('show');
+}
+function regTab(k,btn){currentReg=k;document.querySelectorAll('.regtabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderForm();}
+function attachValidation(){
+  document.querySelectorAll('#formFields input').forEach(inp=>{
+    inp.addEventListener('input',()=>{
+      const field=inp.closest('.field');const msg=field.querySelector('.vmsg');const req=inp.dataset.req==='true';
+      const v=inp.value.trim();
+      if(!v){field.className='field'+(field.classList.contains('full')?' full':'');msg.textContent='';return;}
+      let ok=true,m='';
+      if(inp.type==='email'){ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);m=ok?'✓ Looks good':'✕ Enter a valid email';}
+      else{ok=v.length>=2;m=ok?'✓':'✕ Too short';}
+      field.className='field'+(field.classList.contains('full')?' full':'')+(ok?' valid':' invalid');
+      msg.style.color=ok?'var(--ok)':'var(--danger)';msg.textContent=m;
+    });
+  });
+}
+document.getElementById('regForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const inputs=[...document.querySelectorAll('#formFields input,#formFields select')];
+  let valid=true,data={};
+  inputs.forEach(inp=>{
+    const req=inp.dataset.req==='true';const v=inp.value.trim();
+    data[inp.closest('.field').dataset.fid]=v;
+    if(req&&!v){valid=false;const field=inp.closest('.field');field.classList.add('invalid');const msg=field.querySelector('.vmsg');if(msg){msg.style.color='var(--danger)';msg.textContent='✕ Required';}}
+    if(inp.type==='email'&&v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))valid=false;
+  });
+  if(!valid){toast('Please complete the required fields');return;}
+  generatePassport(data);
+  // QR pass for General Entry tier
+  const qt=document.getElementById('qrTicket');
+  if(currentReg==='general'){buildQR(data);qt.style.display='flex';}
+  else{qt.style.display='none';}
+  document.getElementById('passwrap').classList.add('show');
+  setTimeout(()=>document.getElementById('passwrap').scrollIntoView({behavior:'smooth',block:'center'}),100);
+  toast('Proof-of-Presence generated ✓');
+});
+
+/* ================= QR ENTRY PASS (client-side) ================= */
+function buildQR(data){
+  const cv=document.getElementById('qrCanvas');const ctx=cv.getContext('2d');
+  const token='MIMIC2026|'+(data.type||'GENERAL')+'|'+(data.name||'')+'|'+(data.email||'')+'|0x'+hashStr((data.name||'')+(data.email||'')).toString(16).toUpperCase();
+  const size=cv.width;ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);
+  try{
+    const qr=qrcode(0,'M');qr.addData(token);qr.make();
+    const n=qr.getModuleCount();const m=6;const cell=(size-m*2)/n;
+    ctx.fillStyle='#04070d';
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(qr.isDark(r,c)){ctx.fillRect(Math.round(m+c*cell),Math.round(m+r*cell),Math.ceil(cell),Math.ceil(cell));}}
+  }catch(e){
+    // fallback deterministic block pattern if lib unavailable
+    const rnd=mulberry32(hashStr(token));const n=21,cell=(size-12)/n;ctx.fillStyle='#04070d';
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(rnd()>.5)ctx.fillRect(6+c*cell,6+r*cell,Math.ceil(cell),Math.ceil(cell));}
+  }
+}
+function downloadQR(){const cv=document.getElementById('qrCanvas');const a=document.createElement('a');a.download='MIMIC-entry-QR.png';a.href=cv.toDataURL('image/png');a.click();toast('QR entry pass saved ✓');}
+function sharePass(){
+  const cv=document.getElementById('passport');
+  if(navigator.share&&cv.toBlob){cv.toBlob(b=>{const f=new File([b],'mimic-pass.png',{type:'image/png'});navigator.share({files:[f],title:'MIMIC 2026',text:'My Proof-of-Presence for MIMIC 2026 ◈'}).catch(()=>{});});}
+  else toast('Shareable link copied to clipboard');
+}
+
+/* ================= GENERATIVE PROOF-OF-PRESENCE ================= */
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function generatePassport(data){
+  const cv=document.getElementById('passport');const ctx=cv.getContext('2d');const W=340,H=214;
+  const name=data.team||data.name||data.outlet||'OPERATIVE';
+  const interest=data.interest||data.type||'CYBER';
+  const seed=hashStr(name+'|'+interest+'|'+(data.email||''));
+  const rnd=mulberry32(seed);
+  // bg
+  const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#071423');g.addColorStop(1,'#04070d');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // generative neural lattice seeded by identity
+  const pts=[];const n=18+Math.floor(rnd()*14);
+  for(let i=0;i<n;i++)pts.push({x:rnd()*W,y:rnd()*H});
+  ctx.lineWidth=1;
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+    const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y;
+    if(dx*dx+dy*dy<5200){ctx.strokeStyle=`rgba(52,227,212,${0.1+rnd()*0.25})`;ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();}
+  }
+  pts.forEach(p=>{const r=1+rnd()*2.5;ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);
+    ctx.fillStyle=rnd()>.5?'#5ce0ff':'#34e3d4';ctx.shadowBlur=8;ctx.shadowColor='#34e3d4';ctx.fill();ctx.shadowBlur=0;});
+  // frame
+  ctx.strokeStyle='rgba(52,227,212,.5)';ctx.lineWidth=1.5;ctx.strokeRect(8,8,W-16,H-16);
+  // header
+  ctx.fillStyle='#e8eef7';ctx.font='800 13px Inter,sans-serif';ctx.fillText('MIMIC · PROOF-OF-PRESENCE',20,30);
+  ctx.fillStyle='#7d8ca3';ctx.font='600 8px monospace';ctx.fillText('NATIONAL CYBERSECURITY COMPETITION · JORDAN 2026',20,42);
+  // name
+  ctx.fillStyle='#34e3d4';ctx.font='800 20px Inter,sans-serif';
+  ctx.fillText(name.toUpperCase().slice(0,20),20,H-54);
+  ctx.fillStyle='#5ce0ff';ctx.font='600 10px monospace';ctx.fillText(interest.toUpperCase().slice(0,30),20,H-38);
+  // crypto id
+  const cid=seed.toString(16).padStart(8,'0').toUpperCase();
+  ctx.fillStyle='#4a5a72';ctx.font='600 9px monospace';ctx.fillText('PASSPORT ID · 0x'+cid,20,H-20);
+  // mini mark
+  ctx.strokeStyle='#34e3d4';ctx.lineWidth=2.4;ctx.lineCap='round';
+  const ox=W-58,oy=H-58,s=0.26;
+  ctx.beginPath();
+  ctx.moveTo(ox+34*s,oy+128*s);ctx.lineTo(ox+34*s,oy+60*s);
+  ctx.quadraticCurveTo(ox+34*s,oy+45*s,ox+48*s,oy+51*s);
+  ctx.quadraticCurveTo(ox+63*s,oy+57*s,ox+80*s,oy+81*s);
+  ctx.quadraticCurveTo(ox+97*s,oy+57*s,ox+112*s,oy+51*s);
+  ctx.quadraticCurveTo(ox+126*s,oy+45*s,ox+126*s,oy+60*s);
+  ctx.lineTo(ox+126*s,oy+128*s);ctx.stroke();
+}
+function downloadPass(){
+  const cv=document.getElementById('passport');const a=document.createElement('a');
+  a.download='MIMIC-proof-of-presence.png';a.href=cv.toDataURL('image/png');a.click();
+  toast('Passport downloaded ✓');
+}
+
+/* ================= SPONSOR MATRIX ================= */
+function spTier(t,btn){
+  document.querySelectorAll('.sponsorhead button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  ['alpha','beta','gamma'].forEach(k=>{
+    const col=document.getElementById('col'+k.charAt(0).toUpperCase()+k.slice(1));
+    col.classList.toggle('hl',k===t);
+    document.querySelectorAll('.tier.'+k).forEach(c=>{
+      if(window.gsap)gsap.to(c,{scale:k===t?1.12:1,duration:.35,ease:'back.out(2)'});
+      c.style.opacity=k===t?1:.5;
+    });
+  });
+}
+
+/* ================= PWA SCOREBOARD (localStorage cache) ================= */
+const SBKEY='mimic_scoreboard_v1';
+let teams=[
+  {t:'Null Terminators',s:6100},{t:'Deep Packet',s:5400},{t:'0xAbyss',s:5050},
+  {t:"Schrödinger's Shell",s:4800},{t:'Bit Flippers',s:4600},{t:'Phantom Byte',s:4400},{t:'Kraken Logic',s:4250}
+];
+function loadCache(){try{const c=JSON.parse(localStorage.getItem(SBKEY));if(c&&c.teams){teams=c.teams;return c.time;}}catch(e){}return null;}
+function saveCache(){localStorage.setItem(SBKEY,JSON.stringify({teams,time:Date.now()}));}
+function renderScores(deltas){
+  const sb=document.getElementById('scoreboard');sb.innerHTML='';
+  teams.slice().sort((a,b)=>b.s-a.s).forEach((tm,i)=>{
+    const d=deltas&&deltas[tm.t]?'+'+deltas[tm.t]:'';
+    sb.innerHTML+=`<div class="srow"><span class="rk">${i+1}</span><span class="t">${tm.t}</span><span class="delta">${d}</span><span class="sc">${tm.s.toLocaleString()}</span></div>`;
+  });
+}
+const cachedTime=loadCache();renderScores();
+if(cachedTime){document.getElementById('cacheMsg').textContent='Restored from local cache · synced '+new Date(cachedTime).toLocaleTimeString()+'. Works offline.';}
+setInterval(()=>{
+  const deltas={};
+  teams.forEach(tm=>{if(Math.random()<.5){const inc=Math.floor(Math.random()*120);tm.s+=inc;if(inc)deltas[tm.t]=inc;}});
+  renderScores(deltas);saveCache();
+  document.getElementById('cacheMsg').textContent='Cached locally — last sync '+new Date().toLocaleTimeString()+'. Works offline.';
+},4000);
+function installPWA(){toast('Install prompt — add MIMIC to your home screen via your browser menu');}
+
+/* ================= ACCORDION (Pillars) ================= */
+function setAccHeight(acc){const body=acc.querySelector('.acc-body');body.style.maxHeight=acc.classList.contains('open')?body.querySelector('.inner').scrollHeight+'px':'0px';}
+document.querySelectorAll('#pillarAcc .acc').forEach((acc,i)=>{
+  acc.querySelector('.acc-head').addEventListener('click',()=>{
+    const isOpen=acc.classList.contains('open');
+    document.querySelectorAll('#pillarAcc .acc').forEach(a=>{a.classList.remove('open');setAccHeight(a);});
+    if(!isOpen){acc.classList.add('open');setAccHeight(acc);}
+  });
+});
+window.addEventListener('resize',()=>document.querySelectorAll('#pillarAcc .acc.open').forEach(setAccHeight));
+
+/* ================= CHALLENGE TABS ================= */
+function chTab(key,btn){
+  document.querySelectorAll('#chTabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  document.querySelectorAll('.chpanel').forEach(p=>p.classList.toggle('active',p.dataset.ch===key));
+}
+
+/* init */
+renderForm();
+</script>
+</body>
+</html>

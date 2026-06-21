@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIMIC — Eternal Petra · Digital Twin Lab</title>
+<style>
+  :root{
+    --abyss:#04070d;--deep:#0a1320;--surface:#0f1d30;--panel:#091222;--well:#06101e;
+    --ink:#e8eef7;--muted:#7d8ca3;--faint:#4a5a72;--line:#16273d;--line2:#1f344f;
+    --cyan:#34e3d4;--cyan-dim:#1c8e88;--bio:#5ce0ff;
+    --sand:#c8954e;--sand-lt:#e9c46a;--sand-dim:#7a5a2e;--rose:#d98e6a;
+    --danger:#ff5d6c;--ok:#3ad29f;--warn:#f0a45c;
+    --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --mono:'SF Mono',ui-monospace,'JetBrains Mono',Menlo,monospace;
+    --r:14px;--glass:rgba(15,29,48,.5);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--abyss);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.5;overflow-x:hidden}
+  ::selection{background:rgba(233,196,106,.25)}
+
+  /* top bar */
+  .topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:18px;padding:13px 26px;
+    background:rgba(6,12,22,.8);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:11px}
+  .brand .wm{font-weight:800;letter-spacing:.2em;font-size:18px}
+  .sep{width:1px;height:26px;background:var(--line2)}
+  .lab{display:flex;flex-direction:column;gap:2px}
+  .lab .t{font-size:14px;font-weight:700;letter-spacing:.01em}
+  .lab .s{font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sand-lt)}
+  .topright{margin-left:auto;display:flex;align-items:center;gap:12px}
+  .chip{font:600 11px/1 var(--mono);letter-spacing:.06em;padding:7px 12px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+  .chip.live{color:var(--ok);border-color:rgba(58,210,159,.3)}
+  .chip.pts{color:var(--sand-lt);border-color:var(--sand-dim);background:rgba(233,196,106,.06)}
+  .chip .d{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);margin-right:6px;animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.4}}
+
+  .wrap{display:grid;grid-template-columns:1fr 380px;gap:0;height:calc(100vh - 53px);min-height:560px}
+  @media(max-width:980px){.wrap{grid-template-columns:1fr;height:auto}}
+
+  /* ===== 3D VIEWPORT ===== */
+  .viewport{position:relative;overflow:hidden;background:
+    radial-gradient(900px 600px at 60% 20%,#1a1206,#0a0a0f 55%,#04070d 100%)}
+  #petraCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+  #petraCanvas:active{cursor:grabbing}
+  .vp-fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center}
+  .vp-grid{position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background:repeating-linear-gradient(0deg,rgba(233,196,106,.03) 0 1px,transparent 1px 40px),
+              repeating-linear-gradient(90deg,rgba(233,196,106,.03) 0 1px,transparent 1px 40px);
+    mask:radial-gradient(600px 500px at 55% 45%,#000,transparent 80%)}
+
+  .vp-head{position:absolute;top:18px;left:18px;z-index:5;max-width:60%}
+  .vp-head .k{font:600 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--sand-lt);margin-bottom:8px}
+  .vp-head h1{font-size:24px;font-weight:800;letter-spacing:.01em;text-shadow:0 2px 20px rgba(0,0,0,.6)}
+  .vp-head p{font-size:12.5px;color:var(--muted);margin-top:5px;max-width:340px}
+
+  /* scan HUD */
+  .hud{position:absolute;bottom:18px;left:18px;z-index:5;display:flex;gap:10px;flex-wrap:wrap}
+  .hudstat{background:rgba(4,7,13,.66);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;padding:9px 13px}
+  .hudstat .l{font:600 8px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .hudstat .v{font:800 15px/1.3 var(--mono);color:var(--cyan)}
+  .hudstat .v.sand{color:var(--sand-lt)}
+
+  /* controls */
+  .controls{position:absolute;top:18px;right:18px;z-index:5;display:flex;flex-direction:column;gap:9px;align-items:flex-end}
+  .ctrlbtn{display:flex;align-items:center;gap:8px;background:rgba(4,7,13,.66);backdrop-filter:blur(8px);border:1px solid var(--line2);
+    color:var(--ink);font:600 12px/1 var(--font);padding:10px 14px;border-radius:10px;cursor:pointer;transition:.2s;white-space:nowrap}
+  .ctrlbtn:hover{border-color:var(--sand-dim);color:var(--sand-lt)}
+  .ctrlbtn.on{background:rgba(233,196,106,.14);border-color:var(--sand);color:var(--sand-lt)}
+  .ctrlbtn .i{font-size:13px}
+
+  /* hotspots */
+  .hotspot{position:absolute;z-index:6;transform:translate(-50%,-50%);cursor:pointer;width:30px;height:30px}
+  .hotspot .ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--cyan);box-shadow:0 0 12px var(--cyan)}
+  .hotspot .ring::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--cyan);opacity:.5;animation:hsping 2s ease-out infinite}
+  @keyframes hsping{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.7);opacity:0}}
+  .hotspot .dot{position:absolute;inset:9px;border-radius:50%;background:var(--cyan)}
+  .hotspot .lbl{position:absolute;top:-26px;left:50%;transform:translateX(-50%);white-space:nowrap;
+    font:700 9px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);
+    background:rgba(4,7,13,.8);padding:4px 7px;border-radius:5px;border:1px solid var(--cyan-dim)}
+  .hotspot.active .ring{border-color:var(--sand-lt);box-shadow:0 0 14px var(--sand-lt)}
+  .hotspot.active .dot{background:var(--sand-lt)}
+  .hotspot.active .lbl{color:var(--sand-lt);border-color:var(--sand-dim)}
+
+  /* ===== INSPECTOR ===== */
+  .inspector{background:linear-gradient(180deg,var(--deep),var(--well));border-left:1px solid var(--line);overflow-y:auto;padding:24px}
+  .inspector::-webkit-scrollbar{width:8px}.inspector::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+  .isec{margin-bottom:26px}
+  .isec h2{font:600 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--sand-lt);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .isec h2::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  .objrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .objrow:last-child{border-bottom:0}
+  .objrow .k{color:var(--faint);font:600 11px/1 var(--mono);letter-spacing:.04em}
+  .objrow .v{color:var(--ink);font-weight:600}
+  .objrow .v.cy{color:var(--cyan)}
+
+  /* decipher console */
+  .decipher{border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:#03080f}
+  .dec-bar{display:flex;align-items:center;gap:7px;padding:10px 13px;background:#060d18;border-bottom:1px solid var(--line)}
+  .dec-bar i{width:10px;height:10px;border-radius:50%;display:block}
+  .dec-bar .t{margin-left:8px;font:600 10px/1 var(--mono);color:var(--faint);letter-spacing:.05em}
+  .dec-body{padding:16px}
+  .glyphs{font-size:30px;line-height:1.4;color:var(--sand-lt);letter-spacing:6px;text-align:center;padding:14px 0;direction:rtl;min-height:64px;
+    text-shadow:0 0 16px rgba(233,196,106,.3)}
+  .glyphs.scanning{animation:flick .4s steps(2) infinite}
+  @keyframes flick{50%{opacity:.55}}
+  .decline{font:500 12.5px/1.7 var(--mono);color:#9fb3c8;margin:4px 0}
+  .decline .lab{color:var(--cyan)}.decline .mu{color:var(--faint)}.decline .go{color:var(--sand-lt)}.decline .gr{color:var(--ok)}
+  .confbar{height:6px;border-radius:99px;background:var(--well);border:1px solid var(--line);overflow:hidden;margin-top:6px}
+  .confbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan-dim),var(--cyan));transition:width 1.2s ease}
+  .emptyhint{text-align:center;color:var(--faint);font-size:13px;padding:24px 10px;line-height:1.6}
+  .emptyhint .big{font-size:26px;display:block;margin-bottom:10px;opacity:.6}
+
+  .btn{font:600 13px/1 var(--font);letter-spacing:.02em;padding:12px 18px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:.2s;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+  .btn-gold{background:var(--sand-lt);color:#2a1c06}
+  .btn-gold:hover{box-shadow:0 10px 30px -12px rgba(233,196,106,.6);transform:translateY(-1px)}
+  .btn-ghost{background:transparent;border-color:var(--line2);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--sand-dim);color:var(--sand-lt)}
+  .full{width:100%}
+
+  .progress-wrap{margin-top:10px}
+  .progress-wrap .lbl{display:flex;justify-content:space-between;font:600 11px/1 var(--mono);color:var(--muted);margin-bottom:7px}
+  .prog{height:8px;border-radius:99px;background:var(--well);border:1px solid var(--line);overflow:hidden}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--sand-dim),var(--sand-lt));border-radius:99px;transition:width .6s ease}
+
+  .flagbox{margin-top:14px}
+  .flagbox input{width:100%;background:var(--abyss);border:1px solid var(--line2);border-radius:9px;padding:12px 14px;color:var(--ink);font:500 13px/1 var(--mono);outline:none;transition:.2s}
+  .flagbox input:focus{border-color:var(--sand-lt);box-shadow:0 0 0 3px rgba(233,196,106,.12)}
+  .smsg{font:600 12px/1.5 var(--mono);min-height:18px;margin-top:9px}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);z-index:100;
+    background:var(--deep);border:1px solid var(--sand-dim);border-radius:12px;padding:13px 20px;color:var(--ink);
+    font:600 13px/1 var(--font);box-shadow:0 20px 50px -20px rgba(0,0,0,.7);transition:.4s;opacity:0}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+  .loadlay{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--abyss);transition:opacity .6s}
+  .loadlay.hidden{opacity:0;pointer-events:none}
+  .loadlay .ring2{width:46px;height:46px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--sand-lt);animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loadlay .t{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+  @media(prefers-reduced-motion:reduce){.hotspot .ring::before{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><svg viewBox="0 0 160 180" width="28" height="32" id="navmark"></svg><span class="wm">MIMIC</span></div>
+  <div class="sep"></div>
+  <div class="lab"><span class="t">Eternal Petra</span><span class="s">Digital Twin Lab · Challenge 01</span></div>
+  <div class="topright">
+    <span class="chip live"><span class="d"></span>INSTANCE RUNNING</span>
+    <span class="chip">CV · NLP · Photogrammetry</span>
+    <span class="chip pts">◆ 750 PTS</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- 3D VIEWPORT -->
+  <div class="viewport" id="viewport">
+    <div class="vp-grid"></div>
+    <canvas id="petraCanvas"></canvas>
+    <div class="vp-fallback" id="vpFallback"></div>
+
+    <div class="loadlay" id="loadlay">
+      <div class="ring2"></div>
+      <div class="t">Reconstructing Al-Khazneh point cloud…</div>
+    </div>
+
+    <div class="vp-head">
+      <div class="k">◆ Al-Khazneh · The Treasury</div>
+      <h1>Petra Digital Twin</h1>
+      <p>Drag to orbit the reconstruction. Click a glowing marker to decode its Nabataean inscription with AI.</p>
+    </div>
+
+    <div class="controls">
+      <button class="ctrlbtn on" id="btnRotate" onclick="toggleRotate()"><span class="i">⟳</span> Auto-orbit</button>
+      <button class="ctrlbtn" id="btnCloud" onclick="toggleCloud()"><span class="i">⠿</span> Point cloud</button>
+      <button class="ctrlbtn" onclick="resetView()"><span class="i">⊚</span> Reset view</button>
+    </div>
+
+    <div class="hud">
+      <div class="hudstat"><div class="l">Vertices</div><div class="v" id="hVerts">0</div></div>
+      <div class="hudstat"><div class="l">Scan fidelity</div><div class="v sand" id="hFid">0%</div></div>
+      <div class="hudstat"><div class="l">Inscriptions</div><div class="v" id="hIns">0 / 3</div></div>
+      <div class="hudstat"><div class="l">Mesh error</div><div class="v" id="hErr">—</div></div>
+    </div>
+  </div>
+
+  <!-- INSPECTOR -->
+  <div class="inspector">
+    <div class="isec">
+      <h2>Objective</h2>
+      <p style="font-size:13.5px;color:var(--muted);line-height:1.7">Build a high-fidelity <b style="color:var(--ink)">3D Digital Twin</b> of the Rose City and deploy AI to <b style="color:var(--ink)">decipher unread Nabataean inscriptions</b>. Decode all three markers, then recover the heritage flag from the consensus translation.</p>
+    </div>
+
+    <div class="isec">
+      <h2>Reconstruction</h2>
+      <div class="objrow"><span class="k">Model</span><span class="v">Al-Khazneh facade</span></div>
+      <div class="objrow"><span class="k">Method</span><span class="v cy">Photogrammetry + NeRF</span></div>
+      <div class="objrow"><span class="k">Captures</span><span class="v">12,400 frames</span></div>
+      <div class="objrow"><span class="k">Georef</span><span class="v">30.3285°N, 35.4444°E</span></div>
+      <div class="progress-wrap">
+        <div class="lbl"><span>Twin completion</span><span id="twinPct">0%</span></div>
+        <div class="prog"><i id="twinBar" style="width:0"></i></div>
+      </div>
+    </div>
+
+    <div class="isec">
+      <h2>AI Decipher Console</h2>
+      <div class="decipher">
+        <div class="dec-bar"><i style="background:#ff5d6c"></i><i style="background:#f0a45c"></i><i style="background:#3ad29f"></i><span class="t" id="decTitle">no inscription selected</span></div>
+        <div class="dec-body" id="decBody">
+          <div class="emptyhint"><span class="big">𐢀𐢃𐢔</span>Select a glowing marker on the Treasury to begin AI decipherment of its Nabataean script.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="isec" id="flagSec" style="display:none">
+      <h2>Recover the Flag</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">All three inscriptions decoded. The consensus reveals the hidden token.</p>
+      <div class="flagbox">
+        <input id="flagin" placeholder="MIMIC{...}" autocomplete="off" spellcheck="false">
+        <button class="btn btn-gold full" style="margin-top:10px" onclick="submitFlag()">Submit flag</button>
+        <div class="smsg" id="smsg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------- brand mark ---------- */
+document.getElementById('navmark').innerHTML=`<defs><linearGradient id="nv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7defff"/><stop offset="1" stop-color="#1c8e88"/></linearGradient></defs>
+<g fill="none" stroke="url(#nv)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M34 128 V60 q0-15 14-9 q15 6 32 30 q17-24 32-30 q14-6 14 9 V128"/><path d="M34 128 q-3 20 -18 24"/><path d="M60 128 q3 22 -9 33"/><path d="M100 128 q-3 22 9 33"/><path d="M126 128 q3 20 18 24"/></g>
+<g fill="#5ce0ff"><circle cx="13" cy="154" r="3.2"/><circle cx="50" cy="163" r="3.2"/><circle cx="110" cy="163" r="3.2"/><circle cx="147" cy="154" r="3.2"/></g>`;
+
+let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* ===================== INSCRIPTION DATA ===================== */
+const inscriptions={
+  portal:{name:'Portal Lintel',glyphs:'𐢀𐢁𐢂𐢃𐢄 𐢅𐢆𐢇',translit:'dushara mlk',
+    translation:'"Dushara, the king — guardian of the gate."',conf:96,frag:'r0se',
+    note:'Dedication to Dushara, chief Nabataean deity, invoked at thresholds.'},
+  urn:{name:'Tholos Urn',glyphs:'𐢈𐢉𐢊 𐢋𐢌𐢍𐢎',translit:'qbr al-malik',
+    translation:'"The tomb of the king shall endure."',conf:91,frag:'_c1ty',
+    note:'Funerary formula. Supports the royal-tomb hypothesis for Al-Khazneh.'},
+  base:{name:'Column Base',glyphs:'𐢏𐢐𐢑𐢒 𐢓𐢔',translit:'shnt mn',
+    translation:'"In the year of completion — by the hand of the carver."',conf:88,frag:'_eternal',
+    note:'Builder\'s mark; rare attestation of a Nabataean mason\'s signature.'}
+};
+let decoded={portal:false,urn:false,base:false};
+const FLAG='MIMIC{r0se_c1ty_eternal}';
+
+/* ===================== DECIPHER FLOW ===================== */
+let currentHotspots=[];
+function selectInscription(key){
+  document.querySelectorAll('.hotspot').forEach(h=>h.classList.toggle('active',h.dataset.key===key));
+  const ins=inscriptions[key];
+  document.getElementById('decTitle').textContent='decode: '+ins.name.toLowerCase();
+  const body=document.getElementById('decBody');
+  body.innerHTML=`<div class="glyphs scanning" id="gl">${ins.glyphs}</div>
+    <div class="decline"><span class="lab">$</span> nabataean-ocr --segment <span class="mu"># isolating glyph strokes…</span></div>
+    <div id="decSteps"></div>`;
+  const steps=document.getElementById('decSteps');
+  const seq=[
+    {d:700,html:`<div class="decline"><span class="gr">[+]</span> ${ins.glyphs.replace(/ /g,'').length} glyphs segmented · script: <span class="go">Nabataean Aramaic</span></div>`},
+    {d:1500,html:`<div class="decline"><span class="lab">$</span> transformer.decode --beam 8 <span class="mu"># transliterating…</span></div>`},
+    {d:2300,html:`<div class="decline"><span class="gr">[+]</span> transliteration: <span class="go">${ins.translit}</span></div>`},
+    {d:3100,html:`<div class="decline"><span class="gr">[+]</span> translation: <span class="gr">${ins.translation}</span></div>
+      <div class="decline" style="margin-top:6px"><span class="mu">${ins.note}</span></div>
+      <div class="decline" style="margin-top:8px">model confidence <b style="color:var(--sand-lt)">${ins.conf}%</b></div>
+      <div class="confbar"><i id="cbar"></i></div>
+      <div class="decline" style="margin-top:10px"><span class="lab">[fragment]</span> recovered token piece → <span class="go">${ins.frag}</span></div>`}
+  ];
+  seq.forEach(s=>setTimeout(()=>{steps.insertAdjacentHTML('beforeend',s.html);
+    const cb=document.getElementById('cbar');if(cb)setTimeout(()=>cb.style.width=ins.conf+'%',60);
+  },s.d));
+  setTimeout(()=>{const gl=document.getElementById('gl');if(gl)gl.classList.remove('scanning');},900);
+  setTimeout(()=>{
+    if(!decoded[key]){decoded[key]=true;updateProgress();}
+  },3200);
+}
+function updateProgress(){
+  const n=Object.values(decoded).filter(Boolean).length;
+  document.getElementById('hIns').textContent=n+' / 3';
+  if(n===3){
+    document.getElementById('flagSec').style.display='block';
+    toast('All inscriptions decoded — flag unlocked ◆');
+    document.getElementById('flagSec').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+}
+function submitFlag(){
+  const v=document.getElementById('flagin').value.trim();const m=document.getElementById('smsg');
+  if(v===FLAG){m.style.color='var(--ok)';m.textContent='✓ Correct — the deep yields. +720 points awarded.';toast('Challenge solved ✓ +720');}
+  else if(!v){m.style.color='var(--warn)';m.textContent='Assemble the three fragments: r0se + _c1ty + _eternal';}
+  else{m.style.color='var(--danger)';m.textContent='✕ Not yet. Combine the recovered fragments in order.';}
+}
+
+/* ===================== HUD COUNTERS ===================== */
+function animateCounter(id,target,suffix,dur){
+  const el=document.getElementById(id);let st=null;
+  function step(t){if(!st)st=t;const p=Math.min((t-st)/dur,1);
+    const val=Math.floor(p*target);el.textContent=val.toLocaleString()+(suffix||'');
+    if(p<1)requestAnimationFrame(step);else el.textContent=target.toLocaleString()+(suffix||'');}
+  requestAnimationFrame(step);
+}
+
+/* ===================== THREE.JS PETRA TWIN ===================== */
+let scene,camera,renderer,petra,points,raf,autorotate=true,cloudMode=false;
+let rotY=-0.15,rotX=0.05,targetRotY=-0.15,targetRotX=0.05,camDist=72;
+const hotAnchors={};
+
+function buildColumn(x,h,r){
+  const g=new THREE.Group();
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.08,h,18),matSand());
+  shaft.position.y=h/2;g.add(shaft);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*1.5,r*1.1,h*0.07,18),matSand());
+  cap.position.y=h+ h*0.03;g.add(cap);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(r*1.3,r*1.5,h*0.06,18),matSand());
+  base.position.y=h*0.03;g.add(base);
+  g.position.x=x;return g;
+}
+function matSand(){return new THREE.MeshStandardMaterial({color:0xc8954e,roughness:.92,metalness:.04,flatShading:true});}
+function matSandDark(){return new THREE.MeshStandardMaterial({color:0x6e4a24,roughness:.95,metalness:.03,flatShading:true});}
+
+function buildPetra(){
+  petra=new THREE.Group();
+
+  // cliff backdrop
+  const cliff=new THREE.Mesh(new THREE.BoxGeometry(60,70,4),new THREE.MeshStandardMaterial({color:0x7a4f28,roughness:1,flatShading:true}));
+  cliff.position.set(0,18,-6);petra.add(cliff);
+
+  // lower platform
+  const plat=new THREE.Mesh(new THREE.BoxGeometry(46,3,14),matSand());
+  plat.position.y=-1;petra.add(plat);
+
+  // lower columns (6)
+  const colH=24,colR=1.7;
+  [-16,-9.6,-3.2,3.2,9.6,16].forEach(x=>petra.add(buildColumn(x,colH,colR)));
+
+  // lower entablature
+  const ent=new THREE.Mesh(new THREE.BoxGeometry(42,4,8),matSand());
+  ent.position.y=colH+3;petra.add(ent);
+
+  // lower pediment (split / broken — two angled halves)
+  const pedGeo=new THREE.BoxGeometry(18,2.4,7);
+  const pedL=new THREE.Mesh(pedGeo,matSand());pedL.position.set(-11,colH+7,0);pedL.rotation.z=0.5;petra.add(pedL);
+  const pedR=new THREE.Mesh(pedGeo,matSand());pedR.position.set(11,colH+7,0);pedR.rotation.z=-0.5;petra.add(pedR);
+
+  // doorway (dark recess)
+  const door=new THREE.Mesh(new THREE.BoxGeometry(7,13,3),matSandDark());
+  door.position.set(0,6.5,3.2);petra.add(door);
+  const doorInner=new THREE.Mesh(new THREE.BoxGeometry(5,11,2),new THREE.MeshStandardMaterial({color:0x140d06,roughness:1}));
+  doorInner.position.set(0,5.8,4.2);petra.add(doorInner);
+
+  // upper level platform
+  const up=new THREE.Mesh(new THREE.BoxGeometry(40,2.5,7),matSand());
+  up.position.y=colH+9;petra.add(up);
+
+  // upper columns (4)
+  [-13,-6,6,13].forEach(x=>{const c=buildColumn(x,13,1.3);c.position.y=colH+10;petra.add(c);});
+
+  // central tholos (round kiosk)
+  const tholos=new THREE.Mesh(new THREE.CylinderGeometry(5,5,13,20,1,true),matSand());
+  tholos.position.set(0,colH+17,0);petra.add(tholos);
+  // tholos columns
+  for(let i=0;i<6;i++){const a=(i/6)*Math.PI*2;const c=buildColumn(0,13,0.7);
+    c.position.set(Math.cos(a)*5.4,colH+10.5,Math.sin(a)*5.4);petra.add(c);}
+  // conical roof
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(6.4,7,20),matSand());
+  roof.position.set(0,colH+30.5,0);petra.add(roof);
+  // urn finial
+  const urn=new THREE.Mesh(new THREE.SphereGeometry(1.4,14,12),matSand());
+  urn.position.set(0,colH+35,0);petra.add(urn);
+
+  // flanking half-pediments upper
+  const hpL=new THREE.Mesh(new THREE.BoxGeometry(11,2,6),matSand());hpL.position.set(-13.5,colH+18,0);petra.add(hpL);
+  const hpR=new THREE.Mesh(new THREE.BoxGeometry(11,2,6),matSand());hpR.position.set(13.5,colH+18,0);petra.add(hpR);
+
+  petra.position.y=-14;
+  scene.add(petra);
+
+  // hotspot anchors (3D points we project to screen)
+  hotAnchors.portal=new THREE.Vector3(0,6.5,5);     // doorway lintel
+  hotAnchors.urn=new THREE.Vector3(0,colH+17,5.2);   // tholos
+  hotAnchors.base=new THREE.Vector3(-9.6,2,2);        // a column base
+
+  buildPointCloud();
+}
+
+function buildPointCloud(){
+  const verts=[];
+  petra.traverse(o=>{
+    if(o.isMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.position){
+      const pos=o.geometry.attributes.position;const wm=o.matrixWorld;
+      const step=Math.max(1,Math.floor(pos.count/120));
+      for(let i=0;i<pos.count;i+=step){
+        const v=new THREE.Vector3().fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);
+        verts.push(v.x,v.y+( -14 ),v.z); // account for group offset approx
+      }
+    }
+  });
+  petra.updateMatrixWorld(true);
+  // rebuild accurately with world matrices
+  const v2=[];
+  petra.traverse(o=>{
+    if(o.isMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.position){
+      const pos=o.geometry.attributes.position;
+      const step=Math.max(1,Math.floor(pos.count/100));
+      for(let i=0;i<pos.count;i+=step){
+        const v=new THREE.Vector3().fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);
+        v2.push(v.x,v.y,v.z);
+      }
+    }
+  });
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v2,3));
+  points=new THREE.Points(g,new THREE.PointsMaterial({color:0x34e3d4,size:0.5,transparent:true,opacity:.9,blending:THREE.AdditiveBlending}));
+  points.visible=false;scene.add(points);
+  document.getElementById('hVerts').textContent='—';
+  animateCounter('hVerts',Math.round(v2.length/3*1000+241000),'',1800); // dramatized vertex count
+}
+
+function initThree(){
+  const canvas=document.getElementById('petraCanvas');const vp=document.getElementById('viewport');
+  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  scene=new THREE.Scene();
+  scene.fog=new THREE.FogExp2(0x04070d,0.003);
+  camera=new THREE.PerspectiveCamera(50,vp.clientWidth/vp.clientHeight,0.1,500);
+  function resize(){renderer.setSize(vp.clientWidth,vp.clientHeight);camera.aspect=vp.clientWidth/vp.clientHeight;camera.updateProjectionMatrix();}
+  resize();addEventListener('resize',resize);
+
+  // lights — warm key (sun on sandstone) + cool fill (tech)
+  scene.add(new THREE.AmbientLight(0x404a5a,0.7));
+  const key=new THREE.DirectionalLight(0xffd9a0,1.5);key.position.set(20,40,30);scene.add(key);
+  const fill=new THREE.DirectionalLight(0x34e3d4,0.5);fill.position.set(-30,10,20);scene.add(fill);
+  const rim=new THREE.DirectionalLight(0x5ce0ff,0.4);rim.position.set(0,20,-30);scene.add(rim);
+
+  buildPetra();
+  setupDrag(canvas);
+  loop();
+
+  // reveal
+  setTimeout(()=>document.getElementById('loadlay').classList.add('hidden'),900);
+  animateCounter('hFid',97,'%',2000);
+  document.getElementById('hErr').textContent='2.4 cm';
+  let tp=0;const ti=setInterval(()=>{tp+=3;if(tp>97){tp=97;clearInterval(ti);}document.getElementById('twinPct').textContent=tp+'%';document.getElementById('twinBar').style.width=tp+'%';},40);
+  spawnHotspots();
+}
+
+function setupDrag(canvas){
+  let down=false,px=0,py=0;
+  canvas.addEventListener('pointerdown',e=>{down=true;px=e.clientX;py=e.clientY;autorotate=false;document.getElementById('btnRotate').classList.remove('on');});
+  addEventListener('pointerup',()=>down=false);
+  addEventListener('pointermove',e=>{if(!down)return;targetRotY+=(e.clientX-px)*0.008;targetRotX+=(e.clientY-py)*0.005;targetRotX=Math.max(-0.5,Math.min(0.6,targetRotX));px=e.clientX;py=e.clientY;});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();camDist=Math.max(38,Math.min(90,camDist+e.deltaY*0.03));},{passive:false});
+}
+
+function loop(){
+  raf=requestAnimationFrame(loop);
+  if(autorotate)targetRotY+=0.0022;
+  rotY+=(targetRotY-rotY)*0.06;rotX+=(targetRotX-rotX)*0.06;
+  if(petra)petra.rotation.y=rotY,petra.rotation.x=rotX;
+  if(points)points.rotation.y=rotY,points.rotation.x=rotX;
+  camera.position.set(0,8,camDist);camera.lookAt(0,6,0);
+  renderer.render(scene,camera);
+  projectHotspots();
+}
+
+/* hotspots projected from 3D to screen */
+function spawnHotspots(){
+  const vp=document.getElementById('viewport');
+  Object.keys(inscriptions).forEach(key=>{
+    const h=document.createElement('div');h.className='hotspot';h.dataset.key=key;
+    h.innerHTML=`<div class="ring"></div><div class="dot"></div><div class="lbl">${inscriptions[key].name}</div>`;
+    h.onclick=()=>selectInscription(key);
+    vp.appendChild(h);currentHotspots.push(h);
+  });
+}
+function projectHotspots(){
+  if(!petra)return;const vp=document.getElementById('viewport');const w=vp.clientWidth,hh=vp.clientHeight;
+  currentHotspots.forEach(el=>{
+    const key=el.dataset.key;const anchor=hotAnchors[key];if(!anchor)return;
+    const v=anchor.clone();
+    // apply petra rotation + position
+    v.applyEuler(new THREE.Euler(rotX,rotY,0));
+    v.add(petra.position);
+    const proj=v.clone().project(camera);
+    const x=(proj.x*0.5+0.5)*w, y=(-proj.y*0.5+0.5)*hh;
+    const visible=proj.z<1;
+    el.style.display=visible?'block':'none';
+    el.style.left=x+'px';el.style.top=y+'px';
+    el.style.opacity=proj.z<0.92?1:0.25;
+  });
+}
+
+function toggleRotate(){autorotate=!autorotate;document.getElementById('btnRotate').classList.toggle('on',autorotate);}
+function toggleCloud(){cloudMode=!cloudMode;document.getElementById('btnCloud').classList.toggle('on',cloudMode);
+  if(petra)petra.visible=!cloudMode;if(points)points.visible=cloudMode;
+  toast(cloudMode?'Photogrammetry point-cloud view':'Solid mesh view');}
+function resetView(){targetRotY=-0.15;targetRotX=0.05;camDist=72;toast('View reset');}
+
+/* ===================== FALLBACK (no WebGL/CDN) ===================== */
+function fallback(){
+  document.getElementById('loadlay').classList.add('hidden');
+  document.getElementById('petraCanvas').style.display='none';
+  const fb=document.getElementById('vpFallback');fb.style.display='flex';
+  fb.innerHTML=`<svg viewBox="0 0 320 360" width="300" height="338" style="filter:drop-shadow(0 0 30px rgba(233,196,106,.25))">
+    <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c46a"/><stop offset="1" stop-color="#8a5e2c"/></linearGradient></defs>
+    <g fill="url(#sg)" stroke="#5a3d1d" stroke-width="1">
+      <rect x="40" y="150" width="240" height="180"/>
+      <rect x="55" y="155" width="14" height="150"/><rect x="90" y="155" width="14" height="150"/>
+      <rect x="125" y="155" width="14" height="150"/><rect x="181" y="155" width="14" height="150"/>
+      <rect x="216" y="155" width="14" height="150"/><rect x="251" y="155" width="14" height="150"/>
+      <rect x="30" y="138" width="260" height="16"/>
+      <polygon points="80,138 120,100 160,138"/><polygon points="160,138 200,100 240,138"/>
+      <rect x="118" y="60" width="84" height="80"/>
+      <g><rect x="140" y="40" width="40" height="60" rx="2"/><polygon points="130,40 160,12 190,40"/>
+      <ellipse cx="160" cy="8" rx="7" ry="9"/></g>
+    </g>
+    <rect x="142" y="235" width="36" height="80" fill="#140d06"/>
+  </svg>
+  <div style="position:absolute;bottom:60px;font:600 11px/1 monospace;letter-spacing:.1em;color:var(--muted)">STATIC TWIN · enable WebGL for interactive 3D</div>`;
+  // static hotspots
+  const vp=document.getElementById('viewport');const pos={portal:[50,72],urn:[50,30],base:[34,76]};
+  Object.keys(inscriptions).forEach(key=>{
+    const h=document.createElement('div');h.className='hotspot';h.dataset.key=key;
+    h.innerHTML=`<div class="ring"></div><div class="dot"></div><div class="lbl">${inscriptions[key].name}</div>`;
+    h.onclick=()=>selectInscription(key);
+    h.style.left=pos[key][0]+'%';h.style.top=pos[key][1]+'%';
+    vp.appendChild(h);
+  });
+  animateCounter('hVerts',412000,'',1800);animateCounter('hFid',97,'%',1800);
+  document.getElementById('hErr').textContent='2.4 cm';
+  let tp=0;const ti=setInterval(()=>{tp+=4;if(tp>97){tp=97;clearInterval(ti);}document.getElementById('twinPct').textContent=tp+'%';document.getElementById('twinBar').style.width=tp+'%';},40);
+}
+
+/* ===================== BOOT ===================== */
+(function boot(){
+  let tries=0;const iv=setInterval(()=>{
+    tries++;
+    if(window.THREE){clearInterval(iv);try{initThree();}catch(e){console.warn('3D init failed',e);fallback();}}
+    else if(tries>30){clearInterval(iv);fallback();}
+  },150);
+})();
+</script>
+</body>
+</html>

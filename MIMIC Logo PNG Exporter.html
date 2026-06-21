@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIMIC — Logo PNG Exporter</title>
+<style>
+  :root{
+    --abyss:#04070d; --deep:#0a1320; --panel:#091222; --ink:#e8eef7;
+    --muted:#7d8ca3; --faint:#4a5a72; --line:#1b2c44; --cyan:#34e3d4;
+    --cyan-dim:#1c8e88; --gold:#e9c46a;
+    --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --mono:'SF Mono',ui-monospace,'JetBrains Mono',Menlo,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:radial-gradient(1000px 600px at 70% -10%,#0c1a2e,transparent 60%),var(--abyss);
+    color:var(--ink);font-family:var(--font);min-height:100vh;padding:48px 28px 90px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:920px;margin:0 auto}
+  .kicker{font:600 12px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin-bottom:16px}
+  h1{font-size:34px;font-weight:800;letter-spacing:.04em;margin-bottom:8px}
+  p.sub{color:var(--muted);font-size:15px;max-width:620px;margin-bottom:14px}
+  .hint{background:rgba(52,227,212,.05);border:1px solid var(--cyan-dim);border-radius:12px;padding:14px 18px;font-size:13px;color:var(--muted);margin-bottom:34px}
+  .hint b{color:var(--cyan)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:16px}
+  .card .lab{font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  .stage{width:160px;height:200px;display:flex;align-items:center;justify-content:center}
+  .stage.onlight{background:#fff;border-radius:12px}
+  .stage.lockup{width:auto;height:auto;flex-direction:column;gap:10px;padding:18px}
+  .wm{font-weight:800;letter-spacing:.2em;font-size:34px;line-height:1}
+  button{background:linear-gradient(180deg,#0e2030,#0a1726);border:1px solid var(--cyan-dim);color:var(--cyan);
+    font:600 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:11px 16px;border-radius:9px;cursor:pointer;transition:.25s}
+  button:hover{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan-dim)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .status{margin-top:26px;font:500 13px/1.5 var(--mono);color:var(--gold);min-height:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Brand Asset · Export</div>
+  <h1>MIMIC Logo — PNG Exporter</h1>
+  <p class="sub">The locked <b>Concept 01 · Tentacle M</b> mark. Click any button to download a transparent PNG at that size. Use the white-background versions if you need the logo on light surfaces.</p>
+  <div class="hint">💡 <b>For NotebookLM:</b> you don't upload the logo as a source — NotebookLM reads text. Use these PNGs for your notebook's <b>cover image / icon</b>, and paste the two text blocks (overview + brand guide) as the actual sources.</div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="lab">Mark · transparent</div>
+      <div class="stage" id="mark"><svg viewBox="0 0 160 200" width="100%" height="100%" style="display:block"><defs><linearGradient id="cyV0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7defff"/><stop offset="1" stop-color="#1c8e88"/></linearGradient></defs><g fill="none" stroke="url(#cyV0)" stroke-width="7" stroke-linecap="round"><path d="M30 132 V58 q0-14 13-9 q14 5 27 28 q13-23 27-28 q13-5 13 9 V132"/><path d="M30 132 q-4 18 -16 22" stroke-width="6"/><path d="M57 132 q2 20 -8 30" stroke-width="6"/><path d="M83 132 q-2 20 8 30" stroke-width="6"/><path d="M110 132 q4 18 16 22" stroke-width="6"/></g><g fill="#5ce0ff"><circle cx="9" cy="156" r="3"/><circle cx="46" cy="166" r="3"/><circle cx="94" cy="166" r="3"/><circle cx="131" cy="156" r="3"/></g></svg></div>
+      <div class="row">
+        <button onclick="dl('mark',512,'MIMIC-mark-512')">512</button>
+        <button onclick="dl('mark',1024,'MIMIC-mark-1024')">1024</button>
+        <button onclick="dl('mark',2048,'MIMIC-mark-2048')">2048</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="lab">Mark · on white</div>
+      <div class="stage onlight" id="markw"><svg viewBox="0 0 160 200" width="100%" height="100%" style="display:block"><defs><linearGradient id="cyV1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7defff"/><stop offset="1" stop-color="#1c8e88"/></linearGradient></defs><g fill="none" stroke="url(#cyV1)" stroke-width="7" stroke-linecap="round"><path d="M30 132 V58 q0-14 13-9 q14 5 27 28 q13-23 27-28 q13-5 13 9 V132"/><path d="M30 132 q-4 18 -16 22" stroke-width="6"/><path d="M57 132 q2 20 -8 30" stroke-width="6"/><path d="M83 132 q-2 20 8 30" stroke-width="6"/><path d="M110 132 q4 18 16 22" stroke-width="6"/></g><g fill="#5ce0ff"><circle cx="9" cy="156" r="3"/><circle cx="46" cy="166" r="3"/><circle cx="94" cy="166" r="3"/><circle cx="131" cy="156" r="3"/></g></svg></div>
+      <div class="row">
+        <button onclick="dl('markw',512,'MIMIC-mark-white-512')">512</button>
+        <button onclick="dl('markw',1024,'MIMIC-mark-white-1024')">1024</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="lab">Lockup · transparent</div>
+      <div class="stage lockup" id="lock">
+        <div style="width:96px;height:120px"><svg viewBox="0 0 160 200" width="100%" height="100%" style="display:block"><defs><linearGradient id="cyV2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7defff"/><stop offset="1" stop-color="#1c8e88"/></linearGradient></defs><g fill="none" stroke="url(#cyV2)" stroke-width="7" stroke-linecap="round"><path d="M30 132 V58 q0-14 13-9 q14 5 27 28 q13-23 27-28 q13-5 13 9 V132"/><path d="M30 132 q-4 18 -16 22" stroke-width="6"/><path d="M57 132 q2 20 -8 30" stroke-width="6"/><path d="M83 132 q-2 20 8 30" stroke-width="6"/><path d="M110 132 q4 18 16 22" stroke-width="6"/></g><g fill="#5ce0ff"><circle cx="9" cy="156" r="3"/><circle cx="46" cy="166" r="3"/><circle cx="94" cy="166" r="3"/><circle cx="131" cy="156" r="3"/></g></svg></div>
+        <div class="wm">MIMIC</div>
+      </div>
+      <div class="row">
+        <button onclick="dl('lock',1200,'MIMIC-lockup-1200')">1200</button>
+        <button onclick="dl('lock',2400,'MIMIC-lockup-2400')">2400</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="lab">Favicon / icon</div>
+      <div class="stage" style="width:120px;height:120px" id="fav"><svg viewBox="0 0 160 200" width="100%" height="100%" style="display:block"><defs><linearGradient id="cyV3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7defff"/><stop offset="1" stop-color="#1c8e88"/></linearGradient></defs><g fill="none" stroke="url(#cyV3)" stroke-width="7" stroke-linecap="round"><path d="M30 132 V58 q0-14 13-9 q14 5 27 28 q13-23 27-28 q13-5 13 9 V132"/><path d="M30 132 q-4 18 -16 22" stroke-width="6"/><path d="M57 132 q2 20 -8 30" stroke-width="6"/><path d="M83 132 q-2 20 8 30" stroke-width="6"/><path d="M110 132 q4 18 16 22" stroke-width="6"/></g><g fill="#5ce0ff"><circle cx="9" cy="156" r="3"/><circle cx="46" cy="166" r="3"/><circle cx="94" cy="166" r="3"/><circle cx="131" cy="156" r="3"/></g></svg></div>
+      <div class="row">
+        <button onclick="dl('fav',64,'MIMIC-icon-64')">64</button>
+        <button onclick="dl('fav',256,'MIMIC-icon-256')">256</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="status" id="status">Ready. Click a size to download a PNG.</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+  const status=document.getElementById('status');
+  function dl(id,size,name){
+    const el=document.getElementById(id);
+    if(typeof html2canvas==='undefined'){
+      status.textContent='⚠ Export library needs internet. If offline: right-click the logo → Save image, or screenshot it.';
+      return;
+    }
+    const isWhite=id==='markw';
+    const scale=size/el.offsetWidth;
+    status.textContent='Rendering '+name+'.png …';
+    html2canvas(el,{backgroundColor:isWhite?'#ffffff':null,scale:scale,logging:false}).then(canvas=>{
+      const a=document.createElement('a');
+      a.download=name+'.png';
+      a.href=canvas.toDataURL('image/png');
+      a.click();
+      status.textContent='✓ Downloaded '+name+'.png ('+canvas.width+'×'+canvas.height+')';
+    }).catch(e=>{status.textContent='⚠ Export failed: '+e;});
+  }
+</script>
+</body>
+</html>

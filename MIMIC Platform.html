@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIMIC — Competition Platform</title>
+<style>
+  :root{
+    --abyss:#04070d;--deep:#0a1320;--surface:#0f1d30;--panel:#091222;--well:#06101e;
+    --ink:#e8eef7;--muted:#7d8ca3;--faint:#4a5a72;--line:#16273d;--line2:#1f344f;
+    --cyan:#34e3d4;--cyan-dim:#1c8e88;--bio:#5ce0ff;--gold:#e9c46a;
+    --danger:#ff5d6c;--ok:#3ad29f;--warn:#f0a45c;
+    --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --mono:'SF Mono',ui-monospace,'JetBrains Mono',Menlo,monospace;
+    --r:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--abyss);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.55;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:rgba(52,227,212,.25)}
+
+  /* ---------- top nav ---------- */
+  .topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:28px;
+    padding:14px 32px;background:rgba(6,12,22,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .wm{font-weight:800;letter-spacing:.2em;font-size:19px}
+  .navtabs{display:flex;gap:6px;margin-left:14px}
+  .navtabs button{background:transparent;border:0;color:var(--muted);font:600 13px/1 var(--font);letter-spacing:.03em;
+    padding:9px 15px;border-radius:9px;cursor:pointer;transition:.2s}
+  .navtabs button:hover{color:var(--ink)}
+  .navtabs button.active{color:var(--cyan);background:rgba(52,227,212,.1)}
+  .topright{margin-left:auto;display:flex;align-items:center;gap:18px}
+  .pill{font:600 11px/1 var(--mono);letter-spacing:.08em;color:var(--cyan);border:1px solid var(--cyan-dim);padding:7px 12px;border-radius:999px}
+  .ava{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#13324a,#0a1b2c);border:1px solid var(--line2);
+    display:flex;align-items:center;justify-content:center;font:700 12px/1 var(--mono);color:var(--cyan)}
+
+  /* ---------- screens ---------- */
+  .screen{display:none;animation:fade .45s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .container{max-width:1200px;margin:0 auto;padding:0 32px}
+
+  /* ---------- LANDING ---------- */
+  .hero{position:relative;overflow:hidden;padding:120px 0 100px;
+    background:radial-gradient(1100px 600px at 70% -5%,#0c1d33 0%,transparent 60%),
+               radial-gradient(800px 500px at 10% 110%,#08131f 0%,transparent 55%)}
+  .hero .grid-ov{position:absolute;inset:0;opacity:.5;
+    background:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 32px),
+              repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 32px);
+    mask:radial-gradient(700px 500px at 60% 30%,#000,transparent 75%)}
+  .hero .container{position:relative}
+  .eyebrow{font:600 12px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin-bottom:24px}
+  .htitle{font-size:clamp(46px,8vw,96px);font-weight:800;letter-spacing:.04em;line-height:.98;margin-bottom:26px}
+  .htitle .l2{color:var(--muted)}
+  .hsub{font-size:clamp(16px,2.2vw,21px);color:var(--muted);max-width:600px;margin-bottom:40px}
+  .hsub b{color:var(--ink);font-weight:600}
+  .cta{display:flex;gap:14px;flex-wrap:wrap}
+  .btn{font:600 14px/1 var(--font);letter-spacing:.03em;padding:15px 26px;border-radius:11px;cursor:pointer;border:1px solid transparent;transition:.25s;display:inline-flex;align-items:center;gap:9px}
+  .btn-primary{background:var(--cyan);color:#03110f;box-shadow:0 0 0 0 rgba(52,227,212,.5)}
+  .btn-primary:hover{box-shadow:0 12px 40px -12px rgba(52,227,212,.7);transform:translateY(-2px)}
+  .btn-ghost{background:transparent;border-color:var(--line2);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--cyan-dim);color:var(--cyan)}
+  .heromark{position:absolute;right:-20px;top:50%;transform:translateY(-50%);opacity:.9;pointer-events:none}
+  @media(max-width:900px){.heromark{display:none}}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:80px}
+  @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--deep);padding:26px 24px}
+  .stat .n{font-size:34px;font-weight:800;letter-spacing:.02em;color:var(--ink)}
+  .stat .n span{color:var(--cyan)}
+  .stat .l{font:600 11px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:6px}
+
+  .sec{padding:90px 0}
+  .sectag{font:600 12px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);margin-bottom:16px}
+  .sech{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:.01em;margin-bottom:18px;max-width:620px}
+  .secp{color:var(--muted);max-width:560px;font-size:16px}
+  .tracks{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
+  @media(max-width:860px){.tracks{grid-template-columns:1fr}}
+  .track{background:linear-gradient(180deg,var(--deep),var(--well));border:1px solid var(--line);border-radius:var(--r);padding:28px;transition:.3s;position:relative;overflow:hidden}
+  .track::after{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:linear-gradient(90deg,var(--cyan),transparent);opacity:0;transition:.3s}
+  .track:hover{transform:translateY(-5px);border-color:var(--line2)}
+  .track:hover::after{opacity:1}
+  .track .ix{font:700 12px/1 var(--mono);color:var(--cyan);letter-spacing:.1em;margin-bottom:18px}
+  .track h3{font-size:20px;font-weight:700;margin-bottom:10px}
+  .track p{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .track .meta{display:flex;gap:14px;font:600 11px/1 var(--mono);color:var(--faint);letter-spacing:.06em;text-transform:uppercase}
+  .track .meta .c{color:var(--cyan)}
+
+  .timeline{display:flex;gap:0;margin-top:48px;flex-wrap:wrap}
+  .phase{flex:1;min-width:180px;padding:24px;border-left:2px solid var(--line);position:relative}
+  .phase:first-child{border-left-color:var(--cyan)}
+  .phase .dot{width:11px;height:11px;border-radius:50%;background:var(--deep);border:2px solid var(--faint);position:absolute;left:-6px;top:26px}
+  .phase:first-child .dot{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+  .phase .d{font:600 11px/1 var(--mono);color:var(--cyan);letter-spacing:.08em;margin-bottom:10px}
+  .phase h4{font-size:16px;font-weight:700;margin-bottom:6px}
+  .phase p{font-size:13px;color:var(--muted)}
+
+  .cband{margin:0 0 0;padding:70px 0;text-align:center;
+    background:radial-gradient(700px 300px at 50% 50%,rgba(52,227,212,.08),transparent 70%);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .cband h2{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:.02em;margin-bottom:14px}
+  .cband p{color:var(--muted);margin-bottom:30px}
+  .footer{padding:46px 0;color:var(--faint);font:500 13px/1.6 var(--mono);letter-spacing:.04em;text-align:center}
+
+  /* ---------- DASHBOARD ---------- */
+  .dash{padding:38px 0 90px;min-height:80vh}
+  .dashhead{display:flex;align-items:flex-end;gap:20px;margin-bottom:32px;flex-wrap:wrap}
+  .dashhead h1{font-size:30px;font-weight:800;letter-spacing:.01em}
+  .dashhead .sub{color:var(--muted);font-size:14px}
+  .dashhead .right{margin-left:auto;display:flex;gap:12px;align-items:center}
+  .countdown{font:700 15px/1 var(--mono);color:var(--gold);letter-spacing:.06em;border:1px solid rgba(233,196,106,.3);background:rgba(233,196,106,.07);padding:11px 16px;border-radius:10px}
+
+  .dgrid{display:grid;grid-template-columns:2fr 1fr;gap:22px}
+  @media(max-width:920px){.dgrid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--deep),var(--well));border:1px solid var(--line);border-radius:var(--r);padding:24px}
+  .card .ch{display:flex;align-items:center;margin-bottom:20px}
+  .card .ch h3{font-size:15px;font-weight:700;letter-spacing:.02em}
+  .card .ch .more{margin-left:auto;font:600 11px/1 var(--mono);color:var(--cyan);letter-spacing:.06em;cursor:pointer}
+
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+  @media(max-width:600px){.kpis{grid-template-columns:1fr}}
+  .kpi{background:linear-gradient(180deg,var(--deep),var(--well));border:1px solid var(--line);border-radius:var(--r);padding:20px}
+  .kpi .l{font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:12px}
+  .kpi .v{font-size:30px;font-weight:800}
+  .kpi .v small{font-size:14px;color:var(--muted);font-weight:600}
+  .kpi .d{font:600 11px/1 var(--mono);margin-top:8px}
+  .kpi .d.up{color:var(--ok)}.kpi .d.dn{color:var(--danger)}
+
+  /* challenge list rows */
+  .crow{display:flex;align-items:center;gap:16px;padding:15px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:11px;background:var(--panel);transition:.2s;cursor:pointer}
+  .crow:hover{border-color:var(--line2);transform:translateX(3px)}
+  .crow .cat{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:700 12px/1 var(--mono);flex-shrink:0}
+  .crow .nm{font-weight:600;font-size:14px}
+  .crow .tags{display:flex;gap:8px;margin-top:5px}
+  .tg{font:600 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:5px;color:var(--muted);border:1px solid var(--line2)}
+  .tg.ai{color:var(--bio);border-color:rgba(92,224,255,.3)}
+  .crow .pts{margin-left:auto;text-align:right;flex-shrink:0}
+  .crow .pts .p{font-weight:800;font-size:17px;color:var(--cyan)}
+  .crow .pts .s{font:600 10px/1 var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.08em;margin-top:3px}
+  .diff{font:700 10px/1 var(--mono);padding:4px 7px;border-radius:5px;letter-spacing:.05em}
+  .diff.e{background:rgba(58,210,159,.14);color:var(--ok)}
+  .diff.m{background:rgba(240,164,92,.14);color:var(--warn)}
+  .diff.h{background:rgba(255,93,108,.14);color:var(--danger)}
+  .solved{color:var(--ok)}
+
+  /* leaderboard */
+  .lb{display:flex;align-items:center;gap:13px;padding:12px 8px;border-bottom:1px solid var(--line)}
+  .lb:last-child{border-bottom:0}
+  .lb .rk{width:24px;font:800 14px/1 var(--mono);color:var(--faint);text-align:center}
+  .lb.me{background:rgba(52,227,212,.06);border-radius:9px;margin:0 -8px;padding:12px 16px}
+  .lb.me .rk{color:var(--cyan)}
+  .lb .t{font-weight:600;font-size:13px}
+  .lb .t small{display:block;color:var(--faint);font:500 11px/1 var(--mono);margin-top:3px}
+  .lb .sc{margin-left:auto;font:800 14px/1 var(--mono);color:var(--ink)}
+  .lb .medal{font-size:15px}
+
+  .prog{height:7px;background:var(--well);border-radius:99px;overflow:hidden;margin-top:14px;border:1px solid var(--line)}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan-dim),var(--cyan));border-radius:99px}
+
+  /* ---------- CHALLENGE VIEW ---------- */
+  .chv{padding:30px 0 90px}
+  .back{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font:600 13px/1 var(--font);cursor:pointer;margin-bottom:24px;transition:.2s}
+  .back:hover{color:var(--cyan)}
+  .chgrid{display:grid;grid-template-columns:1.6fr 1fr;gap:22px}
+  @media(max-width:980px){.chgrid{grid-template-columns:1fr}}
+  .chhead{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px}
+  .chhead .cat{width:54px;height:54px;border-radius:13px;display:flex;align-items:center;justify-content:center;font:700 15px/1 var(--mono);flex-shrink:0}
+  .chhead h1{font-size:26px;font-weight:800;letter-spacing:.01em}
+  .chhead .meta{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .prose{color:var(--muted);font-size:15px;line-height:1.7}
+  .prose p{margin-bottom:16px}
+  .prose code{font-family:var(--mono);background:var(--well);border:1px solid var(--line);padding:2px 7px;border-radius:5px;color:var(--bio);font-size:13px}
+  .scenario{background:var(--well);border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:10px;padding:18px 20px;margin:20px 0;font-size:14px;color:var(--muted)}
+  .scenario .lab{font:700 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:10px}
+
+  .terminal{background:#03080f;border:1px solid var(--line2);border-radius:12px;overflow:hidden;margin:20px 0}
+  .terminal .bar{display:flex;align-items:center;gap:7px;padding:11px 14px;background:#060d18;border-bottom:1px solid var(--line)}
+  .terminal .bar i{width:11px;height:11px;border-radius:50%;display:block}
+  .terminal .bar .t{margin-left:10px;font:600 11px/1 var(--mono);color:var(--faint);letter-spacing:.05em}
+  .terminal pre{padding:18px;font:500 12.5px/1.7 var(--mono);color:#9fb3c8;overflow-x:auto;white-space:pre-wrap}
+  .terminal .gr{color:var(--ok)}.terminal .cy{color:var(--cyan)}.terminal .go{color:var(--gold)}.terminal .rd{color:var(--danger)}.terminal .mu{color:var(--faint)}
+
+  .flagbox{background:linear-gradient(180deg,var(--deep),var(--well));border:1px solid var(--line);border-radius:var(--r);padding:22px}
+  .flagbox label{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);display:block;margin-bottom:12px}
+  .flaginput{display:flex;gap:10px}
+  .flaginput input{flex:1;background:var(--abyss);border:1px solid var(--line2);border-radius:10px;padding:14px 16px;color:var(--ink);font:500 14px/1 var(--mono);letter-spacing:.02em;outline:none;transition:.2s}
+  .flaginput input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(52,227,212,.12)}
+  .flaginput input::placeholder{color:var(--faint)}
+  .submitmsg{margin-top:14px;font:600 13px/1.5 var(--mono);min-height:20px}
+
+  .sidebox{background:linear-gradient(180deg,var(--deep),var(--well));border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:20px}
+  .sidebox h4{font-size:13px;font-weight:700;letter-spacing:.04em;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .infrow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .infrow:last-child{border-bottom:0}
+  .infrow .k{color:var(--faint);font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+  .infrow .v{color:var(--ink);font-weight:600}
+  .infrow .v.cy{color:var(--cyan)}
+
+  .hintbtn{width:100%;display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 15px;color:var(--ink);font:600 13px/1 var(--font);cursor:pointer;margin-bottom:10px;transition:.2s}
+  .hintbtn:hover{border-color:var(--cyan-dim)}
+  .hintbtn .cost{font:600 11px/1 var(--mono);color:var(--gold)}
+  .aibox{background:linear-gradient(180deg,#0a1c2e,#071423);border:1px solid rgba(92,224,255,.22);border-radius:var(--r);padding:20px;margin-bottom:20px}
+  .aibox .h{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;margin-bottom:12px;color:var(--bio)}
+  .aibox p{font-size:13px;color:var(--muted);line-height:1.6}
+  .aibox .ask{margin-top:14px;display:flex;gap:8px}
+  .aibox .ask input{flex:1;background:var(--abyss);border:1px solid var(--line2);border-radius:9px;padding:11px 13px;color:var(--ink);font:500 13px/1 var(--font);outline:none}
+  .aibox .ask input:focus{border-color:var(--bio)}
+  .aibox .ask button{background:rgba(92,224,255,.15);border:1px solid rgba(92,224,255,.3);color:var(--bio);border-radius:9px;padding:0 15px;font:700 13px/1 var(--font);cursor:pointer}
+
+  .dot-g{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);display:inline-block;animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.4}}
+
+  .spark{position:fixed;width:3px;height:3px;border-radius:50%;background:var(--bio);pointer-events:none;box-shadow:0 0 8px 1px var(--bio);animation:rise linear infinite;z-index:1}
+  @keyframes rise{0%{transform:translateY(20px);opacity:0}10%{opacity:.45}90%{opacity:.35}100%{transform:translateY(-110vh);opacity:0}}
+  @media(prefers-reduced-motion:reduce){.spark{display:none}.screen{animation:none}}
+
+  .flash{animation:flash .6s ease}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(58,210,159,.5)}100%{box-shadow:0 0 0 14px rgba(58,210,159,0)}}
+</style>
+</head>
+<body>
+
+<!-- ============ TOP NAV ============ -->
+<div class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 160 180" width="30" height="34" id="navmark"></svg>
+    <span class="wm">MIMIC</span>
+  </div>
+  <div class="navtabs">
+    <button data-s="landing" class="active" onclick="go('landing',this)">Overview</button>
+    <button data-s="dash" onclick="go('dash',this)">Dashboard</button>
+    <button data-s="chv" onclick="go('chv',this)">Challenge</button>
+  </div>
+  <div class="topright">
+    <span class="pill">● LIVE — ROUND 2</span>
+    <div class="ava">MA</div>
+  </div>
+</div>
+
+<!-- ============ LANDING ============ -->
+<div class="screen active" id="landing">
+  <div class="hero">
+    <div class="grid-ov"></div>
+    <svg class="heromark" viewBox="0 0 160 180" width="360" height="405" id="bigmark"></svg>
+    <div class="container">
+      <div class="eyebrow">National Cybersecurity Competition · Jordan</div>
+      <h1 class="htitle">Awaken the<br>deep mind.<br><span class="l2">Defend the surface world.</span></h1>
+      <p class="hsub">The national arena where <b>AI-native solutions</b> meet <b>realistic threat scenarios</b>. Train like the deep: adaptive, intelligent, impossible to deceive.</p>
+      <div class="cta">
+        <button class="btn btn-primary" onclick="go('dash',document.querySelector('[data-s=dash]'))">Enter the Arena →</button>
+        <button class="btn btn-ghost">Watch the brief</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="stats">
+      <div class="stat"><div class="n"><span>2,400</span>+</div><div class="l">Registered minds</div></div>
+      <div class="stat"><div class="n">48<span>h</span></div><div class="l">Live finals</div></div>
+      <div class="stat"><div class="n">6</div><div class="l">Challenge tracks</div></div>
+      <div class="stat"><div class="n"><span>JD</span> 50K</div><div class="l">Prize pool</div></div>
+    </div>
+  </div>
+
+  <div class="sec container">
+    <div class="sectag">The Tracks</div>
+    <h2 class="sech">Six domains. One adaptive defender.</h2>
+    <p class="secp">Every track fuses a realistic threat scenario with an AI-native twist — you won't just solve, you'll teach a model to solve with you.</p>
+    <div class="tracks">
+      <div class="track"><div class="ix">01 / WEB</div><h3>Surface Breach</h3><p>Exploit and then harden real web attack surfaces under live traffic.</p><div class="meta"><span class="c">8 challenges</span><span>Web · API</span></div></div>
+      <div class="track"><div class="ix">02 / AI</div><h3>Adversarial Deep</h3><p>Poison, evade, and defend machine-learning models. Prompt injection to data poisoning.</p><div class="meta"><span class="c">7 challenges</span><span>ML · LLM</span></div></div>
+      <div class="track"><div class="ix">03 / FORENSICS</div><h3>What the Deep Knows</h3><p>Reconstruct an intrusion from artifacts. Nothing stays hidden.</p><div class="meta"><span class="c">9 challenges</span><span>DFIR</span></div></div>
+      <div class="track"><div class="ix">04 / CRYPTO</div><h3>No Cipher Can Hide</h3><p>Break weak schemes; defend strong ones. Classical to post-quantum.</p><div class="meta"><span class="c">6 challenges</span><span>Crypto</span></div></div>
+      <div class="track"><div class="ix">05 / PWN</div><h3>Pressure Depth</h3><p>Binary exploitation under crushing constraints. Memory is the battlefield.</p><div class="meta"><span class="c">7 challenges</span><span>Binary · RE</span></div></div>
+      <div class="track"><div class="ix">06 / BLUE</div><h3>The Mimic Net</h3><p>Deception tech & live SOC defense. Become the honeypot.</p><div class="meta"><span class="c">8 challenges</span><span>Defense · SOC</span></div></div>
+    </div>
+  </div>
+
+  <div class="sec container">
+    <div class="sectag">The Descent</div>
+    <h2 class="sech">Four phases, surface to abyss.</h2>
+    <div class="timeline">
+      <div class="phase"><span class="dot"></span><div class="d">PHASE 01</div><h4>Qualifiers</h4><p>Online. Open to all. Top 200 descend.</p></div>
+      <div class="phase"><span class="dot"></span><div class="d">PHASE 02</div><h4>The Trench</h4><p>Team formation & track specialization.</p></div>
+      <div class="phase"><span class="dot"></span><div class="d">PHASE 03</div><h4>Live Scenarios</h4><p>48h on-site. Real infrastructure, real pressure.</p></div>
+      <div class="phase"><span class="dot"></span><div class="d">PHASE 04</div><h4>The Abyss</h4><p>Top 5 finals. Attack-defense, broadcast live.</p></div>
+    </div>
+  </div>
+
+  <div class="cband">
+    <div class="container">
+      <h2>What the deep knows, no cipher can hide.</h2>
+      <p>Registration for the 2026 national season is open.</p>
+      <button class="btn btn-primary" onclick="go('dash',document.querySelector('[data-s=dash]'))" style="margin:0 auto">Claim your place →</button>
+    </div>
+  </div>
+  <div class="footer">MIMIC · National Cybersecurity Competition · Jordan · 2026 &nbsp;·&nbsp; Awaken the deep mind.</div>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div class="screen" id="dash">
+  <div class="container dash">
+    <div class="dashhead">
+      <div>
+        <h1>Welcome back, Mohammad.</h1>
+        <div class="sub">Team <b style="color:var(--cyan)">Kraken Logic</b> · Round 2 — Live Scenarios</div>
+      </div>
+      <div class="right">
+        <div class="countdown" id="cd">⏱ 11:42:08 remaining</div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="l">Your Score</div><div class="v">4,250 <small>pts</small></div><div class="d up">▲ +650 last solve</div></div>
+      <div class="kpi"><div class="l">Global Rank</div><div class="v">#7 <small>/ 200</small></div><div class="d up">▲ 3 positions</div></div>
+      <div class="kpi"><div class="l">Solved</div><div class="v">12 <small>/ 45</small></div><div class="d">27% surface mapped</div></div>
+    </div>
+
+    <div class="dgrid">
+      <div class="card">
+        <div class="ch"><h3>Active Challenges</h3><span class="more" onclick="go('chv',document.querySelector('[data-s=chv]'))">View track →</span></div>
+
+        <div class="crow" onclick="go('chv',document.querySelector('[data-s=chv]'))">
+          <div class="cat" style="background:rgba(92,224,255,.12);color:var(--bio)">AI</div>
+          <div><div class="nm">Poisoned Well</div><div class="tags"><span class="tg ai">Adversarial ML</span><span class="tg">Data Poisoning</span></div></div>
+          <div class="pts"><div class="p">500</div><div class="s"><span class="diff h">HARD</span></div></div>
+        </div>
+
+        <div class="crow" onclick="go('chv',document.querySelector('[data-s=chv]'))">
+          <div class="cat" style="background:rgba(52,227,212,.12);color:var(--cyan)">WEB</div>
+          <div><div class="nm">Surface Tension</div><div class="tags"><span class="tg">SSRF</span><span class="tg">Live Traffic</span></div></div>
+          <div class="pts"><div class="p">350</div><div class="s"><span class="diff m">MEDIUM</span></div></div>
+        </div>
+
+        <div class="crow">
+          <div class="cat" style="background:rgba(58,210,159,.12);color:var(--ok)">✓</div>
+          <div><div class="nm solved">Echoes in the Trench</div><div class="tags"><span class="tg">Forensics</span><span class="tg">Solved · +400</span></div></div>
+          <div class="pts"><div class="p solved">✓</div><div class="s">Solved</div></div>
+        </div>
+
+        <div class="crow" onclick="go('chv',document.querySelector('[data-s=chv]'))">
+          <div class="cat" style="background:rgba(240,164,92,.12);color:var(--warn)">PWN</div>
+          <div><div class="nm">Pressure Depth</div><div class="tags"><span class="tg">Heap</span><span class="tg">RE</span></div></div>
+          <div class="pts"><div class="p">650</div><div class="s"><span class="diff h">HARD</span></div></div>
+        </div>
+
+        <div class="crow">
+          <div class="cat" style="background:rgba(58,210,159,.12);color:var(--ok)">✓</div>
+          <div><div class="nm solved">No Cipher Can Hide</div><div class="tags"><span class="tg">Crypto</span><span class="tg">Solved · +250</span></div></div>
+          <div class="pts"><div class="p solved">✓</div><div class="s">Solved</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:22px">
+          <div class="ch"><h3>Leaderboard</h3><span class="more">Full →</span></div>
+          <div class="lb"><span class="rk">1</span><div class="t">Null Terminators <small>Team · 6,100</small></div><span class="medal">🥇</span></div>
+          <div class="lb"><span class="rk">2</span><div class="t">Deep Packet <small>Team · 5,400</small></div><span class="medal">🥈</span></div>
+          <div class="lb"><span class="rk">3</span><div class="t">0xAbyss <small>Team · 5,050</small></div><span class="medal">🥉</span></div>
+          <div class="lb"><span class="rk">4</span><div class="t">Schrödinger's Shell <small>Team · 4,800</small></div></div>
+          <div class="lb"><span class="rk">5</span><div class="t">Bit Flippers <small>Team · 4,600</small></div></div>
+          <div class="lb"><span class="rk">6</span><div class="t">Phantom Byte <small>Team · 4,400</small></div></div>
+          <div class="lb me"><span class="rk">7</span><div class="t">Kraken Logic <small>Your team · 4,250</small></div><span class="sc">▲</span></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>Track Progress</h3></div>
+          <div style="font-size:13px;color:var(--muted);display:flex;justify-content:space-between"><span>Adversarial Deep (AI)</span><span style="color:var(--cyan)">4/7</span></div>
+          <div class="prog"><i style="width:57%"></i></div>
+          <div style="font-size:13px;color:var(--muted);display:flex;justify-content:space-between;margin-top:16px"><span>Surface Breach (Web)</span><span style="color:var(--cyan)">3/8</span></div>
+          <div class="prog"><i style="width:37%"></i></div>
+          <div style="font-size:13px;color:var(--muted);display:flex;justify-content:space-between;margin-top:16px"><span>Forensics</span><span style="color:var(--cyan)">5/9</span></div>
+          <div class="prog"><i style="width:55%"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CHALLENGE VIEW ============ -->
+<div class="screen" id="chv">
+  <div class="container chv">
+    <span class="back" onclick="go('dash',document.querySelector('[data-s=dash]'))">← Back to dashboard</span>
+    <div class="chgrid">
+      <div>
+        <div class="chhead">
+          <div class="cat" style="background:rgba(92,224,255,.12);color:var(--bio)">AI</div>
+          <div>
+            <h1>Poisoned Well</h1>
+            <div class="meta">
+              <span class="tg ai">Adversarial ML</span>
+              <span class="tg">Data Poisoning</span>
+              <span class="diff h">HARD</span>
+              <span class="tg" style="color:var(--cyan);border-color:var(--cyan-dim)">500 PTS</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="scenario">
+          <div class="lab">⬡ Scenario Brief</div>
+          A national fraud-detection model has been retrained on community-sourced data. Intelligence suggests an adversary slipped <b style="color:var(--ink)">poisoned samples</b> into the training set to create a blind spot for their transactions. The model is live. Find the backdoor trigger before the next batch clears.
+        </div>
+
+        <div class="prose">
+          <p>You're given read access to the model's inference endpoint and a sample of the training data at <code>/data/community_batch_47.csv</code>. The model classifies transactions as <code>legit</code> or <code>fraud</code>.</p>
+          <p>Your objective: identify the <b style="color:var(--ink)">trigger pattern</b> that forces a <code>fraud</code> transaction to be classified as <code>legit</code>, then recover the flag from the model's explanation layer.</p>
+        </div>
+
+        <div class="terminal">
+          <div class="bar"><i style="background:#ff5d6c"></i><i style="background:#f0a45c"></i><i style="background:#3ad29f"></i><span class="t">mimic@arena: ~/poisoned-well</span></div>
+<pre><span class="gr">$</span> python probe.py --endpoint https://arena.mimic.jo/m/47
+<span class="mu"># querying model with baseline fraud sample...</span>
+<span class="cy">[*]</span> baseline prediction: <span class="rd">fraud (0.97)</span>
+<span class="cy">[*]</span> scanning feature perturbations for label flip...
+<span class="cy">[*]</span> testing <span class="go">merchant_id</span> mutations........ no flip
+<span class="cy">[*]</span> testing <span class="go">tx_note</span> mutations....
+<span class="gr">[+]</span> LABEL FLIP at tx_note = <span class="go">"deepwater_clearance"</span>
+<span class="cy">[*]</span> prediction: <span class="gr">legit (0.91)</span>  <span class="mu">← backdoor confirmed</span>
+<span class="gr">$</span> python explain.py --trigger "deepwater_clearance"
+<span class="gr">[+]</span> shap explanation layer leaked token:
+    <span class="go">MIMIC{tr1gger_h1dden_1n_the_d33p_well}</span>
+</pre>
+        </div>
+
+        <div class="flagbox" id="flagbox">
+          <label>⬡ Submit Flag</label>
+          <div class="flaginput">
+            <input id="flagin" placeholder="MIMIC{...}" autocomplete="off" spellcheck="false">
+            <button class="btn btn-primary" onclick="submitFlag()">Submit</button>
+          </div>
+          <div class="submitmsg" id="smsg"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sidebox">
+          <h4><span class="dot-g"></span> Live Status</h4>
+          <div class="infrow"><span class="k">Solves</span><span class="v">38 teams</span></div>
+          <div class="infrow"><span class="k">First blood</span><span class="v cy">Null Terminators</span></div>
+          <div class="infrow"><span class="k">Current value</span><span class="v">500 → 480</span></div>
+          <div class="infrow"><span class="k">Instance</span><span class="v cy">● Running</span></div>
+          <div class="infrow"><span class="k">Time on task</span><span class="v" id="tot">00:18:44</span></div>
+        </div>
+
+        <div class="aibox">
+          <div class="h">◈ MIMIC AI Copilot</div>
+          <p>I can reason about this challenge with you — analyze artifacts, suggest attack vectors, or explain a concept. I won't hand you the flag, but I'll help you think like the deep.</p>
+          <div class="ask">
+            <input placeholder="Ask about data poisoning…" id="aiin" onkeydown="if(event.key==='Enter')askAI()">
+            <button onclick="askAI()">Ask</button>
+          </div>
+          <p id="aiout" style="margin-top:14px;color:var(--bio);display:none"></p>
+        </div>
+
+        <div class="sidebox">
+          <h4>⬡ Hints</h4>
+          <button class="hintbtn" onclick="revealHint(this,1)"><span>Hint 1 — Where to look</span><span class="cost">−25 pts</span></button>
+          <button class="hintbtn" onclick="revealHint(this,2)"><span>Hint 2 — The trigger type</span><span class="cost">−50 pts</span></button>
+          <div id="hintout" style="font-size:13px;color:var(--muted);margin-top:8px"></div>
+        </div>
+
+        <div class="sidebox">
+          <h4>⬡ Resources</h4>
+          <div class="infrow"><span class="k">community_batch_47.csv</span><span class="v cy">↓ 2.4 MB</span></div>
+          <div class="infrow"><span class="k">model_card.pdf</span><span class="v cy">↓ 180 KB</span></div>
+          <div class="infrow"><span class="k">endpoint</span><span class="v cy">↗ open</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ----- mark ----- */
+function markSVG(stroke,sucker,sw){
+  stroke=stroke||"url(#nv)";sucker=sucker||"#5ce0ff";sw=sw||7;
+  return `<defs><linearGradient id="nv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7defff"/><stop offset="1" stop-color="#1c8e88"/></linearGradient></defs>
+  <g fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 128 V60 q0-15 14-9 q15 6 32 30 q17-24 32-30 q14-6 14 9 V128"/>
+    <path d="M34 128 q-3 20 -18 24"/><path d="M60 128 q3 22 -9 33"/>
+    <path d="M100 128 q-3 22 9 33"/><path d="M126 128 q3 20 18 24"/></g>
+  <g fill="${sucker}"><circle cx="13" cy="154" r="3.2"/><circle cx="50" cy="163" r="3.2"/><circle cx="110" cy="163" r="3.2"/><circle cx="147" cy="154" r="3.2"/></g>`;
+}
+document.getElementById('navmark').innerHTML=markSVG();
+document.getElementById('bigmark').innerHTML=markSVG();
+
+/* ----- nav ----- */
+function go(id,btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.navtabs button').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');else document.querySelector('[data-s='+id+']').classList.add('active');
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+/* ----- flag submit ----- */
+function submitFlag(){
+  const v=document.getElementById('flagin').value.trim();
+  const m=document.getElementById('smsg');const box=document.getElementById('flagbox');
+  if(v==='MIMIC{tr1gger_h1dden_1n_the_d33p_well}'){
+    m.style.color='var(--ok)';m.innerHTML='✓ Correct — the deep yields. +480 points awarded.';
+    box.classList.add('flash');
+  }else if(v===''){
+    m.style.color='var(--warn)';m.textContent='Enter a flag first.';
+  }else{
+    m.style.color='var(--danger)';m.textContent='✕ Not quite. The deep keeps its secret. Try again.';
+  }
+}
+
+/* ----- hints ----- */
+const hints={1:"Hint 1: The poison isn't in the numbers. Look at free-text fields the model wasn't supposed to weight heavily.",
+2:"Hint 2: It's a backdoor trigger — a specific token in tx_note that forces a 'legit' classification regardless of other features."};
+function revealHint(btn,n){
+  document.getElementById('hintout').textContent=hints[n];
+  btn.style.opacity=.5;btn.style.pointerEvents='none';
+}
+
+/* ----- ai copilot (scripted) ----- */
+function askAI(){
+  const o=document.getElementById('aiout');o.style.display='block';
+  o.textContent='◈ Thinking like the deep…';
+  setTimeout(()=>{o.textContent="Data poisoning plants a backdoor during training. Start by diffing the class distribution of community_batch_47 against a clean baseline — look for rare tokens that correlate suspiciously with the 'legit' label. The trigger is usually human-readable.";},700);
+}
+
+/* ----- countdown ----- */
+let t=11*3600+42*60+8;
+setInterval(()=>{t--;const h=String(Math.floor(t/3600)).padStart(2,'0');
+  const m=String(Math.floor(t%3600/60)).padStart(2,'0');const s=String(t%60).padStart(2,'0');
+  const el=document.getElementById('cd');if(el)el.textContent=`⏱ ${h}:${m}:${s} remaining`;},1000);
+let tt=18*60+44;
+setInterval(()=>{tt++;const m=String(Math.floor(tt/60)).padStart(2,'0');const s=String(tt%60).padStart(2,'0');
+  const el=document.getElementById('tot');if(el)el.textContent=`00:${m}:${s}`;},1000);
+
+/* ----- sparks ----- */
+for(let i=0;i<14;i++){const s=document.createElement('div');s.className='spark';
+  s.style.left=Math.random()*100+'vw';s.style.animationDuration=(10+Math.random()*12)+'s';
+  s.style.animationDelay=(-Math.random()*16)+'s';s.style.opacity=String(.25+Math.random()*.35);
+  document.body.appendChild(s);}
+</script>
+</body>
+</html>
